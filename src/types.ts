@@ -4,6 +4,7 @@ export type Phase =
   | "built"
   | "verifying"
   | "reviewing"
+  | "integrating"
   | "done"
   | "failed";
 
@@ -87,4 +88,14 @@ export interface BuildResult {
   filesChanged: string[];
   output: string;
   reason?: string;
+}
+
+export interface IntegrateResult {
+  ok: boolean;
+  reason: string;
+  branch: string;
+  prNumber?: number;
+  prUrl?: string;
+  mergeCommit?: string;
+  sonarStatus?: string;
 }

@@ -22,6 +22,11 @@ export const config = {
   sonarHost: process.env.SONAR_HOST_URL ?? "https://sonarcloud.io",
   sonarOrg: process.env.SONAR_ORGANIZATION ?? "",
   sonarProject: process.env.SONAR_PROJECT_KEY ?? "",
+  baseBranch: process.env.MOONLIGHTER_BASE_BRANCH ?? "main",
+  mergeMethod: (process.env.MOONLIGHTER_MERGE_METHOD ?? "squash") as "squash" | "merge" | "rebase",
+  // How long to wait for SonarCloud's PR analysis before giving up (ms).
+  sonarPollTimeoutMs: num("MOONLIGHTER_SONAR_POLL_TIMEOUT_MS", 240_000),
+  sonarPollIntervalMs: num("MOONLIGHTER_SONAR_POLL_INTERVAL_MS", 6_000),
 };
 
 export function nowIso(): string {

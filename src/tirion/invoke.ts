@@ -57,11 +57,38 @@ export async function listChangedFiles(): Promise<string[]> {
     }
   }
 
-  const tracked = await git(["diff", "--name-only", "main"], config.rootDir);
-  const untracked = await git(["ls-files", "--others", "--exclude-standard", "--", "target"], config.rootDir);
+  // After the builder commits, the branch's work is the committed diff vs main.
+  const committed = await git(["diff", "--name-only", "main...HEAD"], config.rootDir);
+  const names = committed.stdout
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (names.length > 0) return names;
+
+  // Fallback (nothing committed yet): working-tree changes, tracked + untracked.
+  const tracked = await git(["diff", "--name-only", "HEAD"], config.rootDir);
+  const untracked = await git(["ls-files", "--others", "--exclude-standard"], config.rootDir);
   return [...tracked.stdout.split("\n"), ...untracked.stdout.split("\n")]
     .map((line) => line.trim())
     .filter(Boolean);
+}
+
+/**
+ * Stage and commit the builder's working-tree changes on the current branch so
+ * the change is a real commit the Reviewer, Sonar and the PR can all see.
+ * Returns the number of files in the commit (0 when nothing changed).
+ */
+export async function commitBuilderChanges(item: WorkItem, branch: string): Promise<number> {
+  const root = config.rootDir;
+  await git(["add", "-A"], root);
+  const staged = await git(["diff", "--cached", "--name-only"], root);
+  const files = staged.stdout.split("\n").map((l) => l.trim()).filter(Boolean);
+  if (files.length === 0) return 0;
+  await git(
+    ["commit", "-m", `${item.id}: ${item.title}\n\nBuilt by Tirion on ${branch}.`],
+    root,
+  );
+  return files.length;
 }
 
 async function dryRunBuild(item: WorkItem, branch: string): Promise<BuildResult> {
@@ -111,6 +138,10 @@ export async function buildWithTirion(item: WorkItem, branch: string): Promise<B
       prompt,
       "--mode",
       "build",
+      // Never block an unattended run on an approval or a network consent prompt.
+      "--prompt-permission-mode",
+      "auto-approve-ask",
+      "--allow-network",
       "--timeout",
       "900",
       "--format",
@@ -119,14 +150,28 @@ export async function buildWithTirion(item: WorkItem, branch: string): Promise<B
     config.rootDir,
   );
 
-  const filesChanged = await listChangedFiles();
   if (result.code !== 0) {
+    const filesChanged = await listChangedFiles();
     return {
       ok: false,
       branch,
       filesChanged,
       output: result.stdout || result.stderr,
       reason: `tirion exited ${result.code}`,
+    };
+  }
+
+  // Step 4: commit Tirion's work on the branch so the Reviewer, Sonar, and the
+  // PR all operate on a real commit rather than loose working-tree changes.
+  const committedCount = await commitBuilderChanges(item, branch);
+  const filesChanged = await listChangedFiles();
+  if (committedCount === 0) {
+    return {
+      ok: false,
+      branch,
+      filesChanged,
+      output: result.stdout,
+      reason: "tirion made no file changes to commit",
     };
   }
 

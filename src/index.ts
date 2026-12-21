@@ -1,6 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { config } from "./config.ts";
+import { assertLiveEnv, MissingEnvError } from "./env.ts";
 import { loadCursor, loadProgress } from "./orchestrator/checkpoint.ts";
 import { loadQueue } from "./orchestrator/queue.ts";
 import { runLoop } from "./orchestrator/loop.ts";
@@ -48,12 +48,35 @@ async function preflight(): Promise<void> {
 
 const command = process.argv[2] ?? "start";
 
+function failFastEnv(): boolean {
+  try {
+    assertLiveEnv();
+    return true;
+  } catch (error) {
+    if (error instanceof MissingEnvError) {
+      console.error(`startup aborted: ${error.message}`);
+      console.error("Set these in .env (loaded via --env-file-if-exists) before a live run.");
+      process.exitCode = 1;
+      return false;
+    }
+    throw error;
+  }
+}
+
 if (command === "start") {
-  const runId = await runLoop({ resume: false });
-  console.log(`run complete: ${runId}`);
+  if (!failFastEnv()) {
+    // missing env named above; do not start
+  } else {
+    const runId = await runLoop({ resume: false });
+    console.log(`run complete: ${runId}`);
+  }
 } else if (command === "resume") {
-  const runId = await runLoop({ resume: true });
-  console.log(`resume complete: ${runId}`);
+  if (!failFastEnv()) {
+    // missing env named above; do not resume
+  } else {
+    const runId = await runLoop({ resume: true });
+    console.log(`resume complete: ${runId}`);
+  }
 } else if (command === "status") {
   await status();
 } else if (command === "report") {

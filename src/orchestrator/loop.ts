@@ -2,11 +2,7 @@ import { config, runIdFrom } from "../config.ts";
 import { writeMorningReport } from "../report/morning.ts";
 import type { Cursor, WorkItem } from "../types.ts";
 import { listChangedFiles } from "../tirion/invoke.ts";
-import { builder } from "./agents/builder.ts";
-import { gatekeeper } from "./agents/gatekeeper.ts";
-import { reviewer } from "./agents/reviewer.ts";
-import { scout } from "./agents/scout.ts";
-import { scribe } from "./agents/scribe.ts";
+import { createCrewApp, runDeterministicStep } from "./crew.ts";
 import {
   branchName,
   bumpAttempt,
@@ -17,11 +13,29 @@ import {
 } from "./checkpoint.ts";
 import { seedQueueFromTickets } from "./queue.ts";
 
+type Crew = ReturnType<typeof createCrewApp>;
+
 async function checkpoint(cursor: Cursor, phase: Cursor["phase"], extra: Partial<Cursor> = {}) {
   return saveCursor({ ...cursor, ...extra, phase });
 }
 
+async function log(
+  crew: Crew,
+  input: {
+    runId: string;
+    itemId: string | null;
+    phase: string;
+    attempt: number;
+    agent: string;
+    message: string;
+    extra?: Record<string, unknown>;
+  },
+): Promise<void> {
+  await runDeterministicStep("scribe", crew, { logInput: input });
+}
+
 async function finishItem(
+  crew: Crew,
   cursor: Cursor,
   item: WorkItem,
   phase: "done" | "failed",
@@ -29,7 +43,7 @@ async function finishItem(
 ): Promise<Cursor> {
   await setProgress(item.id, phase);
   const next = await checkpoint(cursor, phase, { itemId: item.id });
-  await scribe({
+  await log(crew, {
     runId: cursor.runId,
     itemId: item.id,
     phase,
@@ -40,9 +54,20 @@ async function finishItem(
   return next;
 }
 
-async function processItem(cursor: Cursor, item: WorkItem, resumePhase: Cursor["phase"]): Promise<Cursor> {
+async function processItem(
+  crew: Crew,
+  cursor: Cursor,
+  item: WorkItem,
+  resumePhase: Cursor["phase"],
+): Promise<Cursor> {
   let current = cursor;
   const startPhase = resumePhase === "idle" || isTerminal(resumePhase) ? "picked" : resumePhase;
+
+  // Resume directly in the integrate phase: the PR step is idempotent (reuses
+  // an already-open PR for the branch), so re-running it is safe.
+  if (startPhase === "integrating") {
+    return integrateItem(crew, current, item);
+  }
 
   if (startPhase === "picked") {
     await setProgress(item.id, "picked");
@@ -50,7 +75,7 @@ async function processItem(cursor: Cursor, item: WorkItem, resumePhase: Cursor["
       itemId: item.id,
       branch: branchName(item.id, current.attempt || 1),
     });
-    await scribe({
+    await log(crew, {
       runId: current.runId,
       itemId: item.id,
       phase: "picked",
@@ -72,10 +97,10 @@ async function processItem(cursor: Cursor, item: WorkItem, resumePhase: Cursor["
         attempt,
         branch: branchName(item.id, attempt),
       });
-      const built = await builder(item, attempt);
+      const built = await runDeterministicStep("builder", crew, { item, attempt });
       filesChanged = built.filesChanged;
       if (!built.ok) {
-        await scribe({
+        await log(crew, {
           runId: current.runId,
           itemId: item.id,
           phase: "built",
@@ -84,14 +109,14 @@ async function processItem(cursor: Cursor, item: WorkItem, resumePhase: Cursor["
           message: built.reason ?? "build failed",
         });
         if (attempt >= config.maxAttempts) {
-          return finishItem(current, item, "failed", `failed: ${built.reason ?? "build failed"}`);
+          return finishItem(crew, current, item, "failed", `failed: ${built.reason ?? "build failed"}`);
         }
         current = await checkpoint(current, "picked", { attempt: attempt + 1 });
-        return processItem(current, item, "picked");
+        return processItem(crew, current, item, "picked");
       }
       current = await checkpoint(current, "built", { branch: built.branch, filesChanged });
       await setProgress(item.id, "built");
-      await scribe({
+      await log(crew, {
         runId: current.runId,
         itemId: item.id,
         phase: "built",
@@ -108,8 +133,8 @@ async function processItem(cursor: Cursor, item: WorkItem, resumePhase: Cursor["
   }
 
   current = await checkpoint(current, "verifying");
-  const gate = await gatekeeper(item);
-  await scribe({
+  const gate = await runDeterministicStep("gatekeeper", crew, { item });
+  await log(crew, {
     runId: current.runId,
     itemId: item.id,
     phase: "verifying",
@@ -119,16 +144,16 @@ async function processItem(cursor: Cursor, item: WorkItem, resumePhase: Cursor["
   });
   if (!gate.ok) {
     if (current.attempt >= config.maxAttempts) {
-      return finishItem(current, item, "failed", `failed: ${gate.reason}`);
+      return finishItem(crew, current, item, "failed", `failed: ${gate.reason}`);
     }
     current = await checkpoint(current, "picked", { attempt: current.attempt + 1 });
     await bumpAttempt(item.id);
-    return processItem(current, item, "picked");
+    return processItem(crew, current, item, "picked");
   }
 
   current = await checkpoint(current, "reviewing");
-  const review = await reviewer(item, filesChanged);
-  await scribe({
+  const review = await runDeterministicStep("reviewer", crew, { item, filesChanged });
+  await log(crew, {
     runId: current.runId,
     itemId: item.id,
     phase: "reviewing",
@@ -139,17 +164,52 @@ async function processItem(cursor: Cursor, item: WorkItem, resumePhase: Cursor["
   });
   if (!review.ok) {
     if (current.attempt >= config.maxAttempts) {
-      return finishItem(current, item, "failed", `failed: ${review.reason}`);
+      return finishItem(crew, current, item, "failed", `failed: ${review.reason}`);
     }
     current = await checkpoint(current, "picked", { attempt: current.attempt + 1 });
     await bumpAttempt(item.id);
-    return processItem(current, item, "picked");
+    return processItem(crew, current, item, "picked");
   }
 
-  return finishItem(current, item, "done", `done ${item.id}`);
+  return integrateItem(crew, current, item);
+}
+
+async function integrateItem(crew: Crew, cursor: Cursor, item: WorkItem): Promise<Cursor> {
+  let current = await checkpoint(cursor, "integrating");
+  const branch = current.branch ?? branchName(item.id, current.attempt || 1);
+  const result = await runDeterministicStep("integrator", crew, { item, branch });
+  await log(crew, {
+    runId: current.runId,
+    itemId: item.id,
+    phase: "integrating",
+    attempt: current.attempt,
+    agent: "integrator",
+    message: result.reason,
+    extra: {
+      prNumber: result.prNumber,
+      prUrl: result.prUrl,
+      mergeCommit: result.mergeCommit,
+      sonarStatus: result.sonarStatus,
+    },
+  });
+
+  if (!result.ok) {
+    // Red gate (or push/PR failure): no merge. Retry if attempts remain,
+    // otherwise fail the item with the reason (surfaced in the morning report).
+    if (current.attempt >= config.maxAttempts) {
+      return finishItem(crew, current, item, "failed", `failed: ${result.reason}`);
+    }
+    current = await checkpoint(current, "picked", { attempt: current.attempt + 1 });
+    await bumpAttempt(item.id);
+    return processItem(crew, current, item, "picked");
+  }
+
+  const prRef = result.prNumber ? ` via PR #${result.prNumber}` : "";
+  return finishItem(crew, current, item, "done", `done ${item.id}${prRef} (${result.reason})`);
 }
 
 export async function runLoop(options: { resume?: boolean } = {}): Promise<string> {
+  const crew = createCrewApp();
   await seedQueueFromTickets();
   const existing = await loadCursor(runIdFrom());
   const runId = options.resume && existing.runId ? existing.runId : runIdFrom();
@@ -164,7 +224,7 @@ export async function runLoop(options: { resume?: boolean } = {}): Promise<strin
   });
 
   if (options.resume) {
-    await scribe({
+    await log(crew, {
       runId,
       itemId: cursor.itemId,
       phase: "resume",
@@ -173,7 +233,7 @@ export async function runLoop(options: { resume?: boolean } = {}): Promise<strin
       message: `resumed at phase ${cursor.phase}`,
     });
   } else {
-    await scribe({
+    await log(crew, {
       runId,
       itemId: null,
       phase: "start",
@@ -184,11 +244,11 @@ export async function runLoop(options: { resume?: boolean } = {}): Promise<strin
   }
 
   while (true) {
-    const item = await scout();
+    const item = await runDeterministicStep("scout", crew);
     if (!item) break;
 
     if (options.resume && cursor.itemId === item.id && !isTerminal(cursor.phase)) {
-      cursor = await processItem(cursor, item, cursor.phase);
+      cursor = await processItem(crew, cursor, item, cursor.phase);
     } else {
       cursor = await saveCursor({
         ...cursor,
@@ -199,13 +259,13 @@ export async function runLoop(options: { resume?: boolean } = {}): Promise<strin
         attempt: 0,
         filesChanged: [],
       });
-      cursor = await processItem(cursor, item, "picked");
+      cursor = await processItem(crew, cursor, item, "picked");
     }
     options.resume = false;
   }
 
   cursor = await saveCursor({ ...cursor, itemId: null, phase: "idle", branch: null, attempt: 0, filesChanged: [] });
-  await scribe({
+  await log(crew, {
     runId,
     itemId: null,
     phase: "complete",

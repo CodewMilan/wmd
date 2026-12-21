@@ -5,7 +5,9 @@ import type { ReviewResult, WorkItem } from "../../types.ts";
 
 function gitDiff(): Promise<string> {
   return new Promise((resolve) => {
-    const child = spawn(resolveExecutable("git"), ["diff", "--numstat", "main"], {
+    // Diff the branch's committed work against the merge-base with main, so the
+    // Reviewer measures exactly what the builder committed (Step 4).
+    const child = spawn(resolveExecutable("git"), ["diff", "--numstat", "main...HEAD"], {
       cwd: config.rootDir,
     });
     let stdout = "";

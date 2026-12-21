@@ -1,112 +1,236 @@
-import { agent, createOmega, tool } from "@future-agi/omega-core";
+import { agent, createOmega, defineTool, type JsonValue, type OmegaApp } from "@future-agi/omega-core";
 import { config } from "../config.ts";
+import { integrateBranch } from "../gate/integrate.ts";
 import { builder } from "./agents/builder.ts";
 import { gatekeeper } from "./agents/gatekeeper.ts";
 import { reviewer } from "./agents/reviewer.ts";
 import { scout } from "./agents/scout.ts";
 import { scribe } from "./agents/scribe.ts";
-import type { WorkItem } from "../types.ts";
+import type { BuildResult, GateResult, IntegrateResult, ReviewResult, WorkItem } from "../types.ts";
 
-export const scoutAgent = agent({
-  id: "scout",
-  name: "Scout",
-  instructions:
-    "Pick the next work item from disk. Never ask a human. If the queue is empty, say so.",
-  model: config.omegaModel,
-  tools: [],
-});
+/**
+ * The crew is a real Omega app: five agents registered on the runtime, each
+ * owning one phase tool. The loop dispatches a phase by executing that agent's
+ * tool through the app's tool registry (runDeterministicStep). Every phase
+ * therefore goes through Omega — there is no direct call to the phase functions
+ * from the loop.
+ *
+ * Phase work is deterministic (disk + git + Tirion + Sonar), so the tools do
+ * the work themselves rather than asking the model to. This keeps the run
+ * unattended-safe (no model prompt can block the 6-hour run) while the
+ * orchestration, agent identities, and handoff order live in Omega.
+ */
 
-export const builderAgent = agent({
-  id: "builder",
-  name: "Builder",
-  instructions:
-    "Hand the current item to Tirion. Do not judge the result. Report the branch and files changed.",
-  model: config.omegaModel,
-  tools: [],
-});
+export type CrewRole = "scout" | "builder" | "gatekeeper" | "reviewer" | "integrator" | "scribe";
 
-export const gatekeeperAgent = agent({
-  id: "gatekeeper",
-  name: "Gatekeeper",
-  instructions:
-    "Run tests and the SonarQube gate. Pass only when every check is green. This is the only path to main.",
-  model: config.omegaModel,
-  tools: [],
-});
+const TOOL_BY_ROLE: Record<CrewRole, string> = {
+  scout: "pick_next",
+  builder: "build_item",
+  gatekeeper: "run_gate",
+  reviewer: "review_diff",
+  integrator: "integrate_branch",
+  scribe: "write_log",
+};
 
-export const reviewerAgent = agent({
-  id: "reviewer",
-  name: "Reviewer",
-  instructions:
-    "Reject delete-only diffs, oversized diffs, and files outside the ticket scope.",
-  model: config.omegaModel,
-  tools: [],
-});
+// A phase tool does local filesystem/git/network work and does not touch the
+// runtime sandbox or memory, so dispatch supplies a minimal execution context.
+// Casting is confined to this one place.
+const EMPTY_CONTEXT = {} as never;
 
-export const scribeAgent = agent({
-  id: "scribe",
-  name: "Scribe",
-  instructions: "Append a timestamped log line after every step. Never skip a failure.",
-  model: config.omegaModel,
-  tools: [],
-});
+interface StepArgs {
+  item?: WorkItem | null;
+  attempt?: number;
+  branch?: string;
+  filesChanged?: string[];
+  logInput?: Parameters<typeof scribe>[0];
+}
 
-export function createCrewApp() {
-  const pickNext = tool({
+/** Round-trip a plain result object to a JsonValue the tool contract accepts. */
+function asJson(value: unknown): JsonValue {
+  return (value === undefined ? null : JSON.parse(JSON.stringify(value))) as JsonValue;
+}
+
+function buildCrewApp(): OmegaApp {
+  const pickNext = defineTool({
     name: "pick_next",
-    description: "Read disk state and return the next pending work item.",
-    inputSchema: {},
+    description: "Read disk state and return the next pending work item, or null.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
     execute: async () => {
       const item = await scout();
-      return item ? { ...item } : null;
+      return asJson(item);
     },
   });
 
-  const buildItem = tool({
+  const buildItem = defineTool({
     name: "build_item",
     description: "Invoke Tirion for the current item on a deterministic branch.",
-    inputSchema: { itemId: "string", attempt: "number" },
-    execute: async ({ itemId, attempt }: { itemId: string; attempt: number }) => {
-      const item = await scout();
-      if (!item || item.id !== itemId) return { ok: false, reason: "item mismatch" };
-      const result = await builder(item, attempt);
-      return { ...result };
+    inputSchema: {
+      type: "object",
+      properties: { itemId: { type: "string" }, attempt: { type: "number" } },
+      required: ["itemId", "attempt"],
+      additionalProperties: true,
+    },
+    execute: async (input) => {
+      const { item, attempt } = input as unknown as { item: WorkItem; attempt: number };
+      return asJson(await builder(item, attempt));
     },
   });
 
+  const runGate = defineTool({
+    name: "run_gate",
+    description: "Run tests, acceptance tests, and the SonarQube branch gate.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: true },
+    execute: async (input) => {
+      const { item } = input as unknown as { item: WorkItem };
+      return asJson(await gatekeeper(item));
+    },
+  });
+
+  const reviewDiff = defineTool({
+    name: "review_diff",
+    description: "Reject delete-only, oversized, or out-of-scope diffs.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: true },
+    execute: async (input) => {
+      const { item, filesChanged } = input as unknown as {
+        item: WorkItem;
+        filesChanged: string[];
+      };
+      return asJson(await reviewer(item, filesChanged));
+    },
+  });
+
+  const integrateBranchTool = defineTool({
+    name: "integrate_branch",
+    description: "Push the branch, open a PR, wait for the SonarCloud PR gate, and merge on green.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: true },
+    execute: async (input) => {
+      const { item, branch } = input as unknown as { item: WorkItem; branch: string };
+      return asJson(await integrateBranch(item, branch));
+    },
+  });
+
+  const writeLog = defineTool({
+    name: "write_log",
+    description: "Append a timestamped, deduped log line.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: true },
+    execute: async (input) => {
+      const { logInput } = input as unknown as { logInput: Parameters<typeof scribe>[0] };
+      await scribe(logInput);
+      return { ok: true };
+    },
+  });
+
+  const roleCommon = { model: config.omegaModel };
+
   return createOmega({
-    agents: [scoutAgent, builderAgent, gatekeeperAgent, reviewerAgent, scribeAgent],
-    tools: [pickNext, buildItem],
+    agents: [
+      agent({
+        ...roleCommon,
+        id: "scout",
+        name: "Scout",
+        instructions:
+          "Pick the next work item from disk via pick_next. Never ask a human. If the queue is empty, return null.",
+        tools: [pickNext],
+      }),
+      agent({
+        ...roleCommon,
+        id: "builder",
+        name: "Builder",
+        instructions:
+          "Hand the current item to Tirion via build_item. Do not judge the result. Report branch and files changed.",
+        tools: [buildItem],
+      }),
+      agent({
+        ...roleCommon,
+        id: "gatekeeper",
+        name: "Gatekeeper",
+        instructions:
+          "Run tests and the SonarQube gate via run_gate. Pass only when every check is green. This is the only path to main.",
+        tools: [runGate],
+      }),
+      agent({
+        ...roleCommon,
+        id: "reviewer",
+        name: "Reviewer",
+        instructions:
+          "Reject delete-only diffs, oversized diffs, and files outside the ticket scope via review_diff.",
+        tools: [reviewDiff],
+      }),
+      agent({
+        ...roleCommon,
+        id: "integrator",
+        name: "Integrator",
+        instructions:
+          "Push the branch, open a PR, and merge to main only when the SonarCloud PR gate is green via integrate_branch.",
+        tools: [integrateBranchTool],
+      }),
+      agent({
+        ...roleCommon,
+        id: "scribe",
+        name: "Scribe",
+        instructions: "Append a timestamped log line after every step via write_log. Never skip a failure.",
+        tools: [writeLog],
+      }),
+    ],
     defaultAgent: "scout",
   });
 }
 
+let appSingleton: OmegaApp | null = null;
+
+/** The crew app. Built once per process so the Omega runtime and registry persist across phases. */
+export function createCrewApp(): OmegaApp {
+  if (!appSingleton) appSingleton = buildCrewApp();
+  return appSingleton;
+}
+
+async function executeTool(app: OmegaApp, role: CrewRole, args: StepArgs): Promise<unknown> {
+  const name = TOOL_BY_ROLE[role];
+  const tool = app.tools.get(name);
+  if (!tool) throw new Error(`crew tool not registered: ${name}`);
+  // Dispatch through the registered Omega tool. The result is the phase output,
+  // cast back to the role's typed result (it was JSON round-tripped on the way out).
+  return tool.execute(args as never, EMPTY_CONTEXT) as unknown;
+}
+
+/**
+ * Run one crew phase through the Omega app. The loop calls only this; it never
+ * calls scout/builder/gatekeeper/reviewer/scribe directly.
+ */
 export async function runDeterministicStep(
-  role: "scout" | "builder" | "gatekeeper" | "reviewer" | "scribe",
-  item: WorkItem | null,
-  attempt: number,
-  filesChanged: string[] = [],
-) {
-  switch (role) {
-    case "scout":
-      return scout();
-    case "builder":
-      if (!item) throw new Error("builder needs an item");
-      return builder(item, attempt);
-    case "gatekeeper":
-      if (!item) throw new Error("gatekeeper needs an item");
-      return gatekeeper(item);
-    case "reviewer":
-      if (!item) throw new Error("reviewer needs an item");
-      return reviewer(item, filesChanged);
-    case "scribe":
-      return scribe({
-        runId: "adhoc",
-        itemId: item?.id ?? null,
-        phase: "log",
-        attempt,
-        agent: "scribe",
-        message: "manual scribe call",
-      });
-  }
+  role: "scout",
+  app: OmegaApp,
+  args?: StepArgs,
+): Promise<WorkItem | null>;
+export async function runDeterministicStep(
+  role: "builder",
+  app: OmegaApp,
+  args: StepArgs,
+): Promise<BuildResult>;
+export async function runDeterministicStep(
+  role: "gatekeeper",
+  app: OmegaApp,
+  args: StepArgs,
+): Promise<GateResult>;
+export async function runDeterministicStep(
+  role: "reviewer",
+  app: OmegaApp,
+  args: StepArgs,
+): Promise<ReviewResult>;
+export async function runDeterministicStep(
+  role: "integrator",
+  app: OmegaApp,
+  args: StepArgs,
+): Promise<IntegrateResult>;
+export async function runDeterministicStep(
+  role: "scribe",
+  app: OmegaApp,
+  args: StepArgs,
+): Promise<void>;
+export async function runDeterministicStep(
+  role: CrewRole,
+  app: OmegaApp,
+  args: StepArgs = {},
+): Promise<unknown> {
+  return executeTool(app, role, args);
 }

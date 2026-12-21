@@ -1,24 +1,11 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { config } from "../config.ts";
 import { loadProgress } from "../orchestrator/checkpoint.ts";
-import { runDir } from "../orchestrator/log.ts";
-import type { LogEvent } from "../types.ts";
-
-async function readLog(runId: string): Promise<LogEvent[]> {
-  try {
-    const raw = await readFile(join(runDir(runId), "log.jsonl"), "utf8");
-    return raw
-      .split("\n")
-      .filter(Boolean)
-      .map((line) => JSON.parse(line) as LogEvent);
-  } catch {
-    return [];
-  }
-}
+import { readLogEvents, runDir } from "../orchestrator/log.ts";
 
 export async function writeMorningReport(runId: string): Promise<string> {
-  const events = await readLog(runId);
+  const events = await readLogEvents(runId);
   const progress = await loadProgress();
   const done = Object.entries(progress.items).filter(([, status]) => status === "done");
   const failed = Object.entries(progress.items).filter(([, status]) => status === "failed");
