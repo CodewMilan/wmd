@@ -41,6 +41,9 @@ omega setup
 ## Run
 
 ```bash
+# Preflight check: verify environment before running
+npm run preflight
+
 # Dry run: exercises the loop, checkpoints, and report without calling Tirion
 MOONLIGHTER_DRY_RUN=1 npm start
 

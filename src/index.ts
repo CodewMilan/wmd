@@ -5,6 +5,7 @@ import { loadCursor, loadProgress } from "./orchestrator/checkpoint.ts";
 import { loadQueue } from "./orchestrator/queue.ts";
 import { runLoop } from "./orchestrator/loop.ts";
 import { writeMorningReport } from "./report/morning.ts";
+import { runPreflight } from "./preflight.ts";
 
 async function latestRunId(): Promise<string | null> {
   try {
@@ -34,6 +35,17 @@ async function report(): Promise<void> {
   console.log(await readFile(path, "utf8"));
 }
 
+async function preflight(): Promise<void> {
+  const result = await runPreflight();
+  for (const check of result.checks) {
+    const status = check.ok ? "✓" : "✗";
+    console.log(`${status} ${check.name}: ${check.detail}`);
+  }
+  if (!result.ok) {
+    process.exitCode = 1;
+  }
+}
+
 const command = process.argv[2] ?? "start";
 
 if (command === "start") {
@@ -46,7 +58,9 @@ if (command === "start") {
   await status();
 } else if (command === "report") {
   await report();
+} else if (command === "preflight") {
+  await preflight();
 } else {
-  console.error("usage: moonlighter start|resume|status|report");
+  console.error("usage: moonlighter start|resume|status|report|preflight");
   process.exitCode = 1;
 }

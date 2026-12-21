@@ -13,6 +13,7 @@
     "resume": "tsx src/index.ts resume",
     "status": "tsx src/index.ts status",
     "report": "tsx src/index.ts report",
+    "preflight": "tsx src/index.ts preflight",
     "test": "vitest run",
     "test:target": "npm test --prefix target",
     "typecheck": "tsc --noEmit"
