@@ -1,4 +1,8 @@
 import { greet } from "./greet.ts";
 
-const name = process.argv[2] ?? "night";
-process.stdout.write(`${greet(name)}\n`);
+const args = process.argv.slice(2);
+const json = args.includes("--json");
+const name = args.find((arg) => !arg.startsWith("--")) ?? "night";
+const greeting = greet(name);
+
+process.stdout.write(json ? `${JSON.stringify({ greeting })}\n` : `${greeting}\n`);
