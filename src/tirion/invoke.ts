@@ -73,17 +73,54 @@ export async function listChangedFiles(): Promise<string[]> {
     .filter(Boolean);
 }
 
+// Paths the builder must never commit regardless of ticket scope: run logs,
+// disk checkpoints, local env, and editor/OS noise. Orchestrator source is also
+// off-limits to a feature build (tickets forbid src/** via doNotTouch).
+const NEVER_COMMIT = [
+  /^runs\//,
+  /^state\//,
+  /(^|\/)\.env$/,
+  /(^|\/)\.DS_Store$/,
+  /^\.tickets-hold\//,
+];
+
+function globToPrefixes(scope: string[]): string[] {
+  // Turn "target/src/cli.ts" and "target/**" into pathspec prefixes git add
+  // can take. A trailing /** or /* becomes the directory; a concrete file stays.
+  return scope.map((p) => p.replace(/\/\*\*?$/, "").replace(/\*+$/, ""));
+}
+
 /**
- * Stage and commit the builder's working-tree changes on the current branch so
- * the change is a real commit the Reviewer, Sonar and the PR can all see.
- * Returns the number of files in the commit (0 when nothing changed).
+ * Stage and commit only the builder's in-scope working-tree changes on the
+ * current branch, so the commit the Reviewer, Sonar and the PR see contains the
+ * ticket's files and nothing else. Returns the number of files committed.
  */
 export async function commitBuilderChanges(item: WorkItem, branch: string): Promise<number> {
   const root = config.rootDir;
-  await git(["add", "-A"], root);
+
+  // Candidate changed paths (tracked modifications + untracked), minus the
+  // never-commit set.
+  const changed = await git(["status", "--porcelain"], root);
+  const candidates = changed.stdout
+    .split("\n")
+    .map((line) => line.slice(3).trim())
+    .filter(Boolean)
+    .filter((path) => !NEVER_COMMIT.some((re) => re.test(path)));
+
+  // Keep only paths inside the ticket's scope (when the ticket declares one).
+  const prefixes = globToPrefixes(item.scope);
+  const inScope =
+    prefixes.length === 0
+      ? candidates
+      : candidates.filter((path) => prefixes.some((prefix) => path === prefix || path.startsWith(prefix)));
+
+  if (inScope.length === 0) return 0;
+
+  await git(["add", "--", ...inScope], root);
   const staged = await git(["diff", "--cached", "--name-only"], root);
   const files = staged.stdout.split("\n").map((l) => l.trim()).filter(Boolean);
   if (files.length === 0) return 0;
+
   await git(
     ["commit", "-m", `${item.id}: ${item.title}\n\nBuilt by Tirion on ${branch}.`],
     root,
