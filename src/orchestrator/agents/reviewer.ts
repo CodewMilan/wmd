@@ -1,10 +1,13 @@
 import { spawn } from "node:child_process";
 import { config } from "../../config.ts";
+import { resolveExecutable } from "../../executables.ts";
 import type { ReviewResult, WorkItem } from "../../types.ts";
 
 function gitDiff(): Promise<string> {
   return new Promise((resolve) => {
-    const child = spawn("git", ["diff", "--numstat", "main"], { cwd: config.rootDir });
+    const child = spawn(resolveExecutable("git"), ["diff", "--numstat", "main"], {
+      cwd: config.rootDir,
+    });
     let stdout = "";
     child.stdout.on("data", (chunk) => {
       stdout += String(chunk);

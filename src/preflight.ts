@@ -1,7 +1,7 @@
 import { readdir, readFile, access } from "node:fs/promises";
 import { join } from "node:path";
 import { constants } from "node:fs";
-import { execSync } from "node:child_process";
+import { tryResolveExecutable } from "./executables.ts";
 
 export interface PreflightCheck {
   name: string;
@@ -126,26 +126,25 @@ function checkTirionCli(): PreflightCheck {
 
   if (isDryRun) {
     return {
-      name: "tirion CLI on PATH",
+      name: "tirion CLI",
       ok: true,
       detail: "dry-run",
     };
   }
 
-  try {
-    execSync("which tirion", { stdio: "pipe" });
+  const tirionPath = tryResolveExecutable("tirion");
+  if (tirionPath) {
     return {
-      name: "tirion CLI on PATH",
+      name: "tirion CLI",
       ok: true,
-      detail: "tirion found on PATH",
-    };
-  } catch {
-    return {
-      name: "tirion CLI on PATH",
-      ok: false,
-      detail: "tirion not found on PATH",
+      detail: `tirion found at ${tirionPath}`,
     };
   }
+  return {
+    name: "tirion CLI",
+    ok: false,
+    detail: "tirion not found in allowlisted install locations",
+  };
 }
 
 export async function runPreflight(): Promise<PreflightResult> {

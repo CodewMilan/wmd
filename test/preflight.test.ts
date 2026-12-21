@@ -23,6 +23,6 @@ describe("preflight checks", () => {
     expect(checkNames).toContain("Omega scope check");
     expect(checkNames).toContain("tickets/ FEAT-*.md files");
     expect(checkNames).toContain("target/package.json exists");
-    expect(checkNames).toContain("tirion CLI on PATH");
+    expect(checkNames).toContain("tirion CLI");
   });
 });

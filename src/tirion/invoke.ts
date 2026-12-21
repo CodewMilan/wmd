@@ -2,15 +2,16 @@ import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { config } from "../config.ts";
+import { resolveExecutable, type KnownExecutable } from "../executables.ts";
 import type { BuildResult, WorkItem } from "../types.ts";
 
 function runCommand(
-  command: string,
+  command: Extract<KnownExecutable, "git" | "tirion">,
   args: string[],
   cwd: string,
 ): Promise<{ code: number; stdout: string; stderr: string }> {
   return new Promise((resolve) => {
-    const child = spawn(command, args, { cwd, env: process.env });
+    const child = spawn(resolveExecutable(command), args, { cwd, env: process.env });
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (chunk) => {

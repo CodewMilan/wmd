@@ -1,9 +1,14 @@
 import { spawn } from "node:child_process";
 import { config } from "../config.ts";
+import { resolveExecutable, type KnownExecutable } from "../executables.ts";
 
-function run(command: string, args: string[], cwd: string): Promise<{ code: number; output: string }> {
+function run(
+  command: Extract<KnownExecutable, "npm" | "npx">,
+  args: string[],
+  cwd: string,
+): Promise<{ code: number; output: string }> {
   return new Promise((resolve) => {
-    const child = spawn(command, args, { cwd, env: process.env });
+    const child = spawn(resolveExecutable(command), args, { cwd, env: process.env });
     let output = "";
     child.stdout.on("data", (chunk) => {
       output += String(chunk);

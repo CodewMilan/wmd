@@ -16,8 +16,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm ci
-      - run: npm ci --prefix target
+      - run: npm ci --ignore-scripts
+      - run: npm rebuild esbuild
+      - run: npm ci --prefix target --ignore-scripts
+      - run: npm rebuild esbuild --prefix target
       - run: npm test
       - run: npm test --prefix target
       - run: npm run typecheck
