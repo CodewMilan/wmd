@@ -1,0 +1,31 @@
+{
+  "name": "moonlighter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Overnight feature crew: Omega orchestrates, Tirion builds, SonarQube gates.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts start",
+    "resume": "tsx src/index.ts resume",
+    "status": "tsx src/index.ts status",
+    "report": "tsx src/index.ts report",
+    "test": "vitest run",
+    "test:target": "npm test --prefix target",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.9.0",
+    "@future-agi/omega-memory": "^1.9.0",
+    "@future-agi/omega-sdk": "^1.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

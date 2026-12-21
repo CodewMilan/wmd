@@ -1,0 +1,22 @@
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":null,"phase":"start","attempt":0,"agent":"scribe","message":"run started in dry-run mode"}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-001","phase":"picked","attempt":0,"agent":"scout","message":"picked FEAT-001: Add a --json flag to nightkit greet"}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-001","phase":"built","attempt":1,"agent":"builder","message":"built FEAT-001 on moonlighter/FEAT-001-attempt-1","extra":{"filesChanged":["target/.moonlighter/FEAT-001.md"]}}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-001","phase":"verifying","attempt":1,"agent":"gatekeeper","message":"dry-run: gate treated as green"}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-001","phase":"reviewing","attempt":1,"agent":"reviewer","message":"review passed","extra":{"filesTouched":["target/.moonlighter/FEAT-001.md"]}}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-001","phase":"done","attempt":1,"agent":"scribe","message":"done FEAT-001"}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-002","phase":"picked","attempt":0,"agent":"scout","message":"picked FEAT-002: Add a --shout flag that uppercases the greeting"}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-002","phase":"built","attempt":1,"agent":"builder","message":"built FEAT-002 on moonlighter/FEAT-002-attempt-1","extra":{"filesChanged":["target/.moonlighter/FEAT-002.md"]}}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-002","phase":"verifying","attempt":1,"agent":"gatekeeper","message":"dry-run: gate treated as green"}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-002","phase":"reviewing","attempt":1,"agent":"reviewer","message":"review passed","extra":{"filesTouched":["target/.moonlighter/FEAT-002.md"]}}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-002","phase":"done","attempt":1,"agent":"scribe","message":"done FEAT-002"}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-003","phase":"picked","attempt":0,"agent":"scout","message":"picked FEAT-003: Reject an empty name with exit code 2"}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-003","phase":"built","attempt":1,"agent":"builder","message":"built FEAT-003 on moonlighter/FEAT-003-attempt-1","extra":{"filesChanged":["target/.moonlighter/FEAT-003.md"]}}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-003","phase":"verifying","attempt":1,"agent":"gatekeeper","message":"dry-run: gate treated as green"}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-003","phase":"reviewing","attempt":1,"agent":"reviewer","message":"review passed","extra":{"filesTouched":["target/.moonlighter/FEAT-003.md"]}}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-003","phase":"done","attempt":1,"agent":"scribe","message":"done FEAT-003"}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":null,"phase":"complete","attempt":0,"agent":"scribe","message":"queue empty"}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-002","phase":"resume","attempt":1,"agent":"scribe","message":"resumed at phase built"}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-002","phase":"verifying","attempt":1,"agent":"gatekeeper","message":"dry-run: gate treated as green"}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-002","phase":"reviewing","attempt":1,"agent":"reviewer","message":"review passed","extra":{"filesTouched":["target/.moonlighter/FEAT-002.md"]}}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":"FEAT-002","phase":"done","attempt":1,"agent":"scribe","message":"done FEAT-002"}
+{"ts":"2026-12-21T20:49:05+05:30","runId":"run-20261221-2049","itemId":null,"phase":"complete","attempt":0,"agent":"scribe","message":"queue empty"}

@@ -1,0 +1,52 @@
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { config } from "./config.ts";
+import { loadCursor, loadProgress } from "./orchestrator/checkpoint.ts";
+import { loadQueue } from "./orchestrator/queue.ts";
+import { runLoop } from "./orchestrator/loop.ts";
+import { writeMorningReport } from "./report/morning.ts";
+
+async function latestRunId(): Promise<string | null> {
+  try {
+    const names = (await readdir(config.runsDir)).filter((name) => name.startsWith("run-")).sort();
+    return names.at(-1) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function status(): Promise<void> {
+  const cursor = await loadCursor("none");
+  const progress = await loadProgress();
+  const queue = await loadQueue();
+  console.log(JSON.stringify({ cursor, progress, queueCount: queue.items.length }, null, 2));
+}
+
+async function report(): Promise<void> {
+  const cursor = await loadCursor("none");
+  const runId = cursor.runId !== "none" ? cursor.runId : await latestRunId();
+  if (!runId) {
+    console.error("no run found");
+    process.exitCode = 1;
+    return;
+  }
+  const path = await writeMorningReport(runId);
+  console.log(await readFile(path, "utf8"));
+}
+
+const command = process.argv[2] ?? "start";
+
+if (command === "start") {
+  const runId = await runLoop({ resume: false });
+  console.log(`run complete: ${runId}`);
+} else if (command === "resume") {
+  const runId = await runLoop({ resume: true });
+  console.log(`resume complete: ${runId}`);
+} else if (command === "status") {
+  await status();
+} else if (command === "report") {
+  await report();
+} else {
+  console.error("usage: moonlighter start|resume|status|report");
+  process.exitCode = 1;
+}
