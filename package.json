@@ -14,6 +14,7 @@
     "status": "tsx --env-file-if-exists=.env src/index.ts status",
     "report": "tsx --env-file-if-exists=.env src/index.ts report",
     "preflight": "tsx --env-file-if-exists=.env src/index.ts preflight",
+    "dashboard": "tsx --env-file-if-exists=.env src/index.ts dashboard",
     "test": "vitest run",
     "test:target": "npm test --prefix target",
     "typecheck": "tsc --noEmit"

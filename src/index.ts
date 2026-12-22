@@ -1,5 +1,6 @@
 import { readdir, readFile } from "node:fs/promises";
 import { config } from "./config.ts";
+import { startDashboard } from "./dashboard/server.ts";
 import { assertLiveEnv, MissingEnvError } from "./env.ts";
 import { loadCursor, loadProgress } from "./orchestrator/checkpoint.ts";
 import { loadQueue } from "./orchestrator/queue.ts";
@@ -83,7 +84,12 @@ if (command === "start") {
   await report();
 } else if (command === "preflight") {
   await preflight();
+} else if (command === "dashboard") {
+  const port = Number(process.env.MOONLIGHTER_DASHBOARD_PORT ?? process.argv[3] ?? 4317);
+  const { port: actual } = await startDashboard(port);
+  console.log(`dashboard live at http://localhost:${actual}  (Ctrl+C to stop)`);
+  // Keep the process alive; the server holds the event loop open.
 } else {
-  console.error("usage: moonlighter start|resume|status|report|preflight");
+  console.error("usage: moonlighter start|resume|status|report|preflight|dashboard");
   process.exitCode = 1;
 }
