@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en" class="js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonlighter: the night shift for your backlog</title>
+  <meta name="description" content="An overnight AI crew that ships feature tickets. Tirion writes every change, SonarQube is the only path to main, and the run resumes after a kill.">
+  <link rel="stylesheet" href="/assets/app.css">
+  <script defer src="/vendor/gsap.js"></script>
+  <script defer src="/vendor/ScrollTrigger.js"></script>
+  <script defer src="/vendor/SplitText.js"></script>
+  <script defer src="/vendor/DrawSVGPlugin.js"></script>
+  <script defer src="/vendor/MotionPathPlugin.js"></script>
+  <script defer src="/vendor/ScrambleTextPlugin.js"></script>
+  <script type="module" src="/assets/landing.js"></script>
+</head>
+<body>
+  <header class="topnav">
+    <nav aria-label="Sections">
+      <a class="navchip logo" href="/" aria-label="Moonlighter home" data-reveal><span class="logo-mark"></span></a>
+      <a class="navchip" href="#workflow" data-key="w" data-reveal><span class="key">[W]</span> Workflow</a>
+      <a class="navchip" href="#tools" data-key="t" data-reveal><span class="key">[T]</span> Tools</a>
+      <a class="navchip" href="#run" data-key="r" data-reveal><span class="key">[R]</span> Run it</a>
+      <a class="navchip nav-optional" href="https://github.com/CodewMilan/wmd" target="_blank" rel="noopener noreferrer" data-key="g" data-reveal><span class="key">[G]</span> GitHub</a>
+      <a class="navchip nav-optional" href="https://sonarcloud.io/project/overview?id=CodewMilan_wmd" target="_blank" rel="noopener noreferrer" data-key="s" data-reveal><span class="key">[S]</span> Sonar</a>
+    </nav>
+    <div class="nav-end">
+      <a class="navchip" href="/dashboard" data-key="d" data-reveal><span class="key">[D]</span> Console</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="crossband hero-band">
+        <span class="cross tl"></span><span class="cross tc"></span><span class="cross tr"></span>
+        <span class="cross bl"></span><span class="cross bc"></span><span class="cross br"></span>
+
+        <div class="hero-status" id="hero-status" data-reveal></div>
+        <div class="hero-badges" data-reveal>
+          <span class="badge-round" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><ellipse cx="20" cy="20" rx="8" ry="17"/><path d="M3 20h34M6 11h28M6 29h28"/></svg>
+          </span>
+          <span class="badge-round">v0.1</span>
+        </div>
+
+        <h1 class="display" id="hero-title" data-reveal>
+          <span class="hero-line"><span>Welcome to the</span></span>
+          <span class="hero-line"><span>night <span class="pixel" id="hero-pixel">Shift</span></span></span>
+        </h1>
+
+        <p class="lede" id="hero-lede" data-reveal>
+          Moonlighter runs a crew of AI agents through your feature backlog while you sleep.
+          <strong>Tirion</strong> writes every change, <strong>SonarQube</strong> decides what reaches main,
+          and you wake up to merged pull requests and a morning report.
+        </p>
+
+        <div class="hero-actions" data-reveal>
+          <a class="pill" href="/dashboard">Open the crew console</a>
+          <button class="cmd" type="button" data-copy="npm start"><span class="prompt">$</span> npm start <span class="copy">copy</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" aria-label="Featured">
+      <div class="featured">
+        <article class="feature" data-feature>
+          <h2 class="slash"><span>Last shipped</span><span class="slash-aside" id="ship-when">2026.12.21</span></h2>
+          <div class="feature-card">
+            <div class="fig">
+              <div class="fig-bar">[ Fig. 1 ]</div>
+              <div class="fig-body"><svg data-art="rosette" aria-hidden="true"></svg></div>
+            </div>
+            <div class="feature-copy">
+              <h3><a id="ship-link" href="https://github.com/CodewMilan/wmd/pull/1" target="_blank" rel="noopener noreferrer">FEAT-001 shipped overnight as PR #1 ↗</a></h3>
+              <p id="ship-text">Tirion added a <code>--json</code> flag and its test on a branch. The SonarCloud pull-request gate came back OK and the integrator squash-merged it to main.</p>
+              <div class="tags" id="ship-tags"><span class="tag">tirion</span><span class="tag ok">sonar ok</span><span class="tag blue">squash merge</span></div>
+              <a class="pill wide" href="/dashboard">See the run log</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="feature" data-feature>
+          <h2 class="slash"><span>Pull the plug</span><span class="slash-aside">resume</span></h2>
+          <div class="feature-card">
+            <div class="fig">
+              <div class="fig-bar">[ Fig. 2 ]</div>
+              <div class="fig-body"><svg data-art="ribbon" aria-hidden="true"></svg></div>
+            </div>
+            <div class="feature-copy">
+              <h3>Kill it mid-ticket. It picks up exactly where it stopped.</h3>
+              <p>Every phase writes a checkpoint to disk. On resume the crew re-enters the same phase, and the run log dedupes by ticket, phase and attempt, so no finished work repeats.</p>
+              <div class="tags"><span class="tag">checkpoints</span><span class="tag">resume</span><span class="tag">dedupe</span></div>
+              <a class="pill wide" href="https://github.com/CodewMilan/wmd/blob/main/test/resume.test.ts" target="_blank" rel="noopener noreferrer">Read the kill test</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap ticker-section" aria-label="Statistics">
+      <h2 class="slash"><span>Statistics</span></h2>
+      <div class="ticker">
+        <div class="ticker-track" id="ticker">
+          <span class="ticker-item">Crew agents: <span class="tag">6</span></span>
+          <span class="ticker-item">Tickets shipped: <span class="tag" data-stat="done">1</span></span>
+          <span class="ticker-item">Tickets in backlog: <span class="tag" data-stat="total">3</span></span>
+          <span class="ticker-item">Paths to main: <span class="tag">1</span></span>
+          <span class="ticker-item">Quality gate: <span class="tag">sonar way</span></span>
+          <span class="ticker-item">Unattended target: <span class="tag">6h+</span></span>
+          <span class="ticker-item">Max attempts per ticket: <span class="tag">3</span></span>
+          <span class="ticker-item">Human approvals mid-run: <span class="tag">0</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="workflow" aria-labelledby="workflow-title">
+      <div class="section-head">
+        <h2 class="section-title" id="workflow-title" data-title>Workflow<sup>(6)</sup></h2>
+        <p>Six agents hand one ticket down a line. Omega dispatches every handoff as a tool call, and a ticket only reaches main through a green Sonar gate.</p>
+      </div>
+
+      <div class="fig pipeline-fig">
+        <div class="fig-bar">[ Fig. 3 ] One ticket, end to end</div>
+        <div class="fig-body" id="pipeline"></div>
+      </div>
+      <div class="pipeline-caption" aria-live="off">
+        <span class="step" id="caption-step">scout</span>
+        <span id="caption-text">claims the next ticket from the queue</span>
+      </div>
+
+      <div class="filter" role="group" aria-label="Filter the crew by runtime">
+        <div class="filter-label">
+          <svg viewBox="0 0 22 18" aria-hidden="true"><path d="M1 3h7l2 2h11v12H1z"/></svg>
+          Runtime
+        </div>
+        <div class="filter-opts">
+          <button class="filter-opt" type="button" data-filter="all" aria-pressed="true">All (6)</button>
+          <button class="filter-opt" type="button" data-filter="omega" aria-pressed="false">Omega (2)</button>
+          <button class="filter-opt" type="button" data-filter="tirion" aria-pressed="false">Tirion (1)</button>
+          <button class="filter-opt" type="button" data-filter="local" aria-pressed="false">Local (2)</button>
+          <button class="filter-opt" type="button" data-filter="sonar" aria-pressed="false">Sonar (1)</button>
+        </div>
+      </div>
+
+      <div class="index" id="crew-index">
+        <div class="index-head" aria-hidden="true"><span>Step</span><span>Agent</span><span class="tagcell">Runs on</span><span></span></div>
+
+        <div class="index-item" data-runtime="omega">
+          <button class="index-row" type="button" aria-expanded="false" aria-controls="crew-1">
+            <span class="when">01</span><span class="name">Scout picks the next ticket</span><span class="tagcell"><span class="tag">omega</span></span><span class="plus" aria-hidden="true"></span>
+          </button>
+          <div class="index-panel" id="crew-1" hidden>
+            <div class="index-detail">
+              <span></span>
+              <p>Reads the queue and progress files on disk, skips anything already done or failed, and claims one ticket. The cursor is checkpointed as <code>picked</code>.</p>
+              <dl><dt>Tool</dt><dd>pick_next</dd><dt>Writes</dt><dd>state/cursor.json</dd></dl>
+            </div>
+          </div>
+        </div>
+
+        <div class="index-item" data-runtime="tirion">
+          <button class="index-row" type="button" aria-expanded="false" aria-controls="crew-2">
+            <span class="when">02</span><span class="name">Builder has Tirion write the change</span><span class="tagcell"><span class="tag live">tirion</span></span><span class="plus" aria-hidden="true"></span>
+          </button>
+          <div class="index-panel" id="crew-2" hidden>
+            <div class="index-detail">
+              <span></span>
+              <p>Creates a branch per ticket and runs Tirion headless in build mode with a 15 minute timeout. Only files inside the ticket's scope are committed; state, runs and secrets never are.</p>
+              <dl><dt>Tool</dt><dd>build_item</dd><dt>Model</dt><dd>claude sonnet 5.5</dd></dl>
+            </div>
+          </div>
+        </div>
+
+        <div class="index-item" data-runtime="local">
+          <button class="index-row" type="button" aria-expanded="false" aria-controls="crew-3">
+            <span class="when">03</span><span class="name">Gatekeeper runs tests and acceptance</span><span class="tagcell"><span class="tag">local</span></span><span class="plus" aria-hidden="true"></span>
+          </button>
+          <div class="index-panel" id="crew-3" hidden>
+            <div class="index-detail">
+              <span></span>
+              <p>Runs the target app's existing test suite, then the ticket's own acceptance tests. Anything red sends the ticket back to the builder for another attempt, up to three.</p>
+              <dl><dt>Tool</dt><dd>run_gate</dd><dt>Fails on</dt><dd>any red test</dd></dl>
+            </div>
+          </div>
+        </div>
+
+        <div class="index-item" data-runtime="local">
+          <button class="index-row" type="button" aria-expanded="false" aria-controls="crew-4">
+            <span class="when">04</span><span class="name">Reviewer checks the diff</span><span class="tagcell"><span class="tag">local</span></span><span class="plus" aria-hidden="true"></span>
+          </button>
+          <div class="index-panel" id="crew-4" hidden>
+            <div class="index-detail">
+              <span></span>
+              <p>Diffs <code>main...HEAD</code> and rejects empty changes, delete-only diffs, too many files, forbidden paths, and anything outside the ticket's scope.</p>
+              <dl><dt>Tool</dt><dd>review_diff</dd><dt>File cap</dt><dd>per ticket</dd></dl>
+            </div>
+          </div>
+        </div>
+
+        <div class="index-item" data-runtime="sonar">
+          <button class="index-row" type="button" aria-expanded="false" aria-controls="crew-5">
+            <span class="when">05</span><span class="name">Integrator waits for Sonar, then merges</span><span class="tagcell"><span class="tag ok">sonar</span></span><span class="plus" aria-hidden="true"></span>
+          </button>
+          <div class="index-panel" id="crew-5" hidden>
+            <div class="index-detail">
+              <span></span>
+              <p>Pushes the branch, opens a pull request, polls the SonarCloud pull-request quality gate, and squash-merges only on green. A red gate means no merge, with the reason in the morning report.</p>
+              <dl><dt>Tool</dt><dd>integrate_branch</dd><dt>Merge</dt><dd>squash on green</dd></dl>
+            </div>
+          </div>
+        </div>
+
+        <div class="index-item" data-runtime="omega">
+          <button class="index-row" type="button" aria-expanded="false" aria-controls="crew-6">
+            <span class="when">06</span><span class="name">Scribe writes the run log</span><span class="tagcell"><span class="tag">omega</span></span><span class="plus" aria-hidden="true"></span>
+          </button>
+          <div class="index-panel" id="crew-6" hidden>
+            <div class="index-detail">
+              <span></span>
+              <p>Appends one line per ticket, phase and attempt to the run log, deduped so a resumed run never double-counts. The console and the morning report both read it.</p>
+              <dl><dt>Tool</dt><dd>write_log</dd><dt>Writes</dt><dd>runs/&lt;id&gt;/log.jsonl</dd></dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="tools" aria-labelledby="tools-title">
+      <div class="section-head">
+        <h2 class="section-title" id="tools-title" data-title>Three tools<sup>(3)</sup></h2>
+      </div>
+      <div class="tools">
+        <article class="tool">
+          <h3 class="slash"><span>Omega</span></h3>
+          <p class="tool-lead"><strong>Omega</strong> is the orchestrator. It holds the six crew agents and dispatches every phase as a tool call.</p>
+          <ul class="examples">
+            <li data-scramble>createOmega({ agents, defaultAgent: "scout" })</li>
+            <li data-scramble>app.tools.get("integrate_branch").execute(args)</li>
+            <li data-scramble>No model calls inside the loop, so it is safe unattended</li>
+          </ul>
+        </article>
+        <article class="tool">
+          <h3 class="slash"><span>Tirion</span></h3>
+          <p class="tool-lead"><strong>Tirion</strong> is the only thing that writes code. It runs headless on its own branch for each ticket.</p>
+          <ul class="examples">
+            <li data-scramble>tirion --mode build --timeout 900 --format result-json</li>
+            <li data-scramble>Build role: claude sonnet 5.5</li>
+            <li data-scramble>Commits only files inside the ticket scope</li>
+          </ul>
+        </article>
+        <article class="tool">
+          <h3 class="slash"><span>SonarQube Cloud</span></h3>
+          <p class="tool-lead"><strong>SonarQube</strong> is the only path to main. Every pull request is scanned against the built-in Sonar way gate.</p>
+          <ul class="examples">
+            <li data-scramble>Security, reliability, maintainability: A on new code</li>
+            <li data-scramble>Duplication under 3% and every hotspot reviewed</li>
+            <li data-scramble>Red gate: no merge, reason in the morning report</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap section" id="run" aria-labelledby="run-title">
+      <div class="section-head">
+        <h2 class="section-title" id="run-title" data-title>Run it<sup>(4)</sup></h2>
+      </div>
+      <div class="router">
+        <aside class="router-side">
+          <h3 class="slash"><span>Info</span></h3>
+          <div class="fig">
+            <div class="fig-bar">[ Fig. 4 ]</div>
+            <div class="fig-body"><svg data-art="moon" aria-hidden="true"></svg></div>
+          </div>
+          <p class="mono">Node 22.18+, a SonarCloud project with automatic analysis, the gh CLI, and Tirion on your path.</p>
+        </aside>
+        <div class="router-topics">
+          <h3 class="slash"><span>Topics</span></h3>
+
+          <article class="topic">
+            <div class="topic-copy">
+              <h3>Dry run first</h3>
+              <p>Walks the whole crew loop with no network, no Tirion and no Sonar, so you can see every handoff safely.</p>
+              <button class="pill" type="button" data-copy="MOONLIGHTER_DRY_RUN=1 npm start">Copy the command</button>
+            </div>
+            <ul class="topic-links">
+              <li><a href="https://github.com/CodewMilan/wmd/blob/main/src/orchestrator/loop.ts" target="_blank" rel="noopener noreferrer">Read the crew loop</a></li>
+              <li><a href="https://github.com/CodewMilan/wmd/blob/main/src/orchestrator/crew.ts" target="_blank" rel="noopener noreferrer">See the Omega crew</a></li>
+              <li><a href="https://github.com/CodewMilan/wmd/tree/main/tickets" target="_blank" rel="noopener noreferrer">Browse the tickets</a></li>
+            </ul>
+          </article>
+
+          <article class="topic">
+            <div class="topic-copy">
+              <h3>Start the night shift</h3>
+              <p>Preflight checks the env without printing a value, then the crew works the queue until it is empty.</p>
+              <button class="pill" type="button" data-copy="npm run preflight &amp;&amp; npm start">Copy the command</button>
+            </div>
+            <ul class="topic-links">
+              <li><a href="https://github.com/CodewMilan/wmd/blob/main/src/env.ts" target="_blank" rel="noopener noreferrer">Required environment</a></li>
+              <li><a href="https://github.com/CodewMilan/wmd/blob/main/src/gate/integrate.ts" target="_blank" rel="noopener noreferrer">How merges happen</a></li>
+              <li><a href="https://github.com/CodewMilan/wmd/pulls?q=is%3Apr" target="_blank" rel="noopener noreferrer">Pull requests it opened</a></li>
+            </ul>
+          </article>
+
+          <article class="topic">
+            <div class="topic-copy">
+              <h3>Pull the plug</h3>
+              <p>Kill the process at any phase. Resume re-enters that phase and the integrator reuses an already open pull request.</p>
+              <button class="pill" type="button" data-copy="npm run resume">Copy the command</button>
+            </div>
+            <ul class="topic-links">
+              <li><a href="https://github.com/CodewMilan/wmd/blob/main/src/orchestrator/checkpoint.ts" target="_blank" rel="noopener noreferrer">Checkpoints on disk</a></li>
+              <li><a href="https://github.com/CodewMilan/wmd/blob/main/src/orchestrator/log.ts" target="_blank" rel="noopener noreferrer">Log dedupe</a></li>
+              <li><a href="https://github.com/CodewMilan/wmd/blob/main/test/resume.test.ts" target="_blank" rel="noopener noreferrer">The kill-mid-item test</a></li>
+            </ul>
+          </article>
+
+          <article class="topic">
+            <div class="topic-copy">
+              <h3>Read it in the morning</h3>
+              <p>The report lists what shipped, what failed and why, straight from the deduped run log.</p>
+              <button class="pill" type="button" data-copy="npm run report">Copy the command</button>
+            </div>
+            <ul class="topic-links">
+              <li><a href="/dashboard">Open the crew console</a></li>
+              <li><a href="https://github.com/CodewMilan/wmd/blob/main/src/report/morning.ts" target="_blank" rel="noopener noreferrer">Morning report source</a></li>
+              <li><a href="https://sonarcloud.io/project/overview?id=CodewMilan_wmd" target="_blank" rel="noopener noreferrer">SonarCloud project</a></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <div class="footer-grid">
+      <div>
+        <h2 class="slash"><span>Repo</span></h2>
+        <p>Built for the WeMakeDevs Night Shift hackathon. Open source, one quality gate, no shortcuts to main.</p>
+        <a class="pill" href="https://github.com/CodewMilan/wmd" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+      </div>
+      <div class="footer-links">
+        <h2 class="slash"><span>Elsewhere</span></h2>
+        <div class="tags">
+          <a class="tag" href="https://github.com/CodewMilan/wmd" target="_blank" rel="noopener noreferrer">github</a>
+          <a class="tag" href="https://sonarcloud.io/project/overview?id=CodewMilan_wmd" target="_blank" rel="noopener noreferrer">sonarcloud</a>
+          <a class="tag" href="/dashboard">console</a>
+        </div>
+      </div>
+    </div>
+    <svg class="wordmark" id="wordmark" viewBox="0 0 1400 330" role="img" aria-label="Moonlighter"></svg>
+    <div class="footer-meta mono">
+      <span>© 2026 Moonlighter</span>
+      <span>Press <span class="kbd">D</span> for the console</span>
+    </div>
+  </footer>
+</body>
+</html>

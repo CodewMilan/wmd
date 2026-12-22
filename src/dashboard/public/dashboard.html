@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" class="js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonlighter · crew console</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script defer src="/vendor/gsap.js"></script>
+  <script defer src="/vendor/DrawSVGPlugin.js"></script>
+  <script defer src="/vendor/MotionPathPlugin.js"></script>
+  <script defer src="/vendor/ScrambleTextPlugin.js"></script>
+  <script type="module" src="/assets/dashboard.js"></script>
+</head>
+<body>
+  <header class="topnav">
+    <nav aria-label="Console">
+      <a class="navchip logo" href="/" aria-label="Back to the Moonlighter landing page" data-key="h"><span class="logo-mark"></span></a>
+      <a class="navchip" href="#crew" data-key="c"><span class="key">[C]</span> Crew</a>
+      <a class="navchip" href="#log" data-key="l"><span class="key">[L]</span> Run log</a>
+      <a class="navchip" href="#backlog" data-key="b"><span class="key">[B]</span> Backlog</a>
+      <a class="navchip nav-optional" href="https://github.com/CodewMilan/wmd/pulls?q=is%3Apr" target="_blank" rel="noopener noreferrer" data-key="p"><span class="key">[P]</span> Pull requests</a>
+    </nav>
+    <div class="nav-end">
+      <span class="navchip nav-live" id="nav-live">connecting</span>
+    </div>
+  </header>
+
+  <main class="wrap console">
+    <section class="crossband console-head" aria-labelledby="console-title">
+      <span class="cross tl"></span><span class="cross tc"></span><span class="cross tr"></span>
+      <span class="cross bl"></span><span class="cross bc"></span><span class="cross br"></span>
+      <h1 class="display" id="console-title" data-reveal>Crew <span class="pixel">console</span></h1>
+      <div class="console-meta" id="console-meta" data-reveal></div>
+    </section>
+
+    <section aria-label="Run totals">
+      <div class="kpis" id="kpis">
+        <div class="kpi"><span class="kpi-label">Tickets</span><span class="kpi-value" data-kpi="total">0</span></div>
+        <div class="kpi"><span class="kpi-label">Shipped</span><span class="kpi-value lime" data-kpi="done">0</span></div>
+        <div class="kpi"><span class="kpi-label">Failed</span><span class="kpi-value" data-kpi="failed">0</span></div>
+        <div class="kpi"><span class="kpi-label">Pending</span><span class="kpi-value" data-kpi="pending">0</span></div>
+        <div class="kpi"><span class="kpi-label">Run time</span><span class="kpi-value gold time" id="run-time">00:00:00</span></div>
+      </div>
+      <div class="runbar mono">
+        <span>6h unattended target</span>
+        <div class="runbar-track" role="progressbar" aria-label="Progress toward the 6 hour unattended run" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="runbar">
+          <div class="runbar-fill" id="runbar-fill"></div>
+        </div>
+        <span id="runbar-text">0%</span>
+      </div>
+    </section>
+
+    <section class="console-block" aria-labelledby="flow-title">
+      <h2 class="slash" id="flow-title"><span>Live workflow</span><span class="slash-aside" id="flow-aside">waiting for the crew</span></h2>
+      <div class="fig pipeline-fig">
+        <div class="fig-bar">[ Fig. 1 ] Current ticket</div>
+        <div class="fig-body" id="pipeline"></div>
+      </div>
+      <div class="pipeline-caption">
+        <span class="step" id="caption-step">idle</span>
+        <span id="caption-text">no ticket in flight</span>
+      </div>
+    </section>
+
+    <section class="console-block split">
+      <div id="crew">
+        <h2 class="slash"><span>Crew (6)</span><span class="slash-aside">omega dispatch</span></h2>
+        <div class="crew" id="crew-grid"></div>
+      </div>
+      <div id="log" class="shell">
+        <h2 class="slash"><span>Run log</span><span class="slash-aside" id="log-count">0 lines</span></h2>
+        <div class="fig">
+          <div class="fig-bar"><span id="log-bar">[ Fig. 2 ] runs/log.jsonl</span></div>
+          <div class="fig-body">
+            <ol class="shell-log" id="shell-log" aria-live="polite"></ol>
+            <div class="shell-input"><span class="tag">read only</span><span class="prompt">$</span><span id="shell-cmd">tail -f log.jsonl</span><span class="caret" aria-hidden="true"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="console-block" aria-labelledby="merge-title">
+      <h2 class="slash" id="merge-title"><span>Last merge</span><span class="slash-aside">sonar pr gate</span></h2>
+      <div class="merge-card" id="merge-card"></div>
+    </section>
+
+    <section class="console-block backlog" id="backlog" aria-labelledby="backlog-title">
+      <h2 class="slash" id="backlog-title">
+        <span>Backlog</span>
+        <span class="seg" role="group" aria-label="Filter tickets by status">
+          <button type="button" data-status="all" aria-pressed="true">All</button>
+          <button type="button" data-status="pending" aria-pressed="false">Pending</button>
+          <button type="button" data-status="done" aria-pressed="false">Done</button>
+          <button type="button" data-status="failed" aria-pressed="false">Failed</button>
+        </span>
+      </h2>
+      <div class="index">
+        <div class="index-head" aria-hidden="true"><span>Ticket</span><span>Title</span><span class="tagcell">Attempts</span><span>Status</span></div>
+        <div id="backlog-list"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

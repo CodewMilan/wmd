@@ -29,6 +29,22 @@ export interface AgentView {
   lastMessage: string | null;
   lastItemId: string | null;
   lastAt: string | null;
+  /** How many log lines this agent wrote in the current run. */
+  actions: number;
+}
+
+export interface MergeView {
+  itemId: string | null;
+  prNumber: number | null;
+  prUrl: string;
+  mergeCommit: string | null;
+  sonarStatus: string | null;
+  ts: string;
+}
+
+export interface RunTiming {
+  startedAt: string | null;
+  lastEventAt: string | null;
 }
 
 export interface TicketView {
@@ -43,6 +59,7 @@ export interface TimelineEntry {
   agent: string;
   itemId: string | null;
   phase: string;
+  attempt: number;
   message: string;
   prUrl?: string;
 }
@@ -62,6 +79,32 @@ export interface DashboardSnapshot {
   tickets: TicketView[];
   counts: { total: number; done: number; failed: number; pending: number };
   timeline: TimelineEntry[];
+  timing: RunTiming;
+  lastMerge: MergeView | null;
+}
+
+function stringField(extra: LogEvent["extra"], key: string): string | null {
+  const value = extra?.[key];
+  return typeof value === "string" ? value : null;
+}
+
+/** The newest integrator line that carries a PR link (the last merge or gate result). */
+function findLastMerge(events: LogEvent[]): MergeView | null {
+  for (let i = events.length - 1; i >= 0; i--) {
+    const e = events[i];
+    const prUrl = stringField(e.extra, "prUrl");
+    if (e.agent !== "integrator" || !prUrl) continue;
+    const prNumber = e.extra?.prNumber;
+    return {
+      itemId: e.itemId,
+      prNumber: typeof prNumber === "number" ? prNumber : null,
+      prUrl,
+      mergeCommit: stringField(e.extra, "mergeCommit"),
+      sonarStatus: stringField(e.extra, "sonarStatus"),
+      ts: e.ts,
+    };
+  }
+  return null;
 }
 
 const RUN_PREFIX = /^run-\d{8}-\d{4}$/;
@@ -105,7 +148,11 @@ export async function buildSnapshot(): Promise<DashboardSnapshot> {
 
   // Per-agent latest activity from the run log.
   const latestByAgent = new Map<string, LogEvent>();
-  for (const e of events) latestByAgent.set(e.agent, e);
+  const actionsByAgent = new Map<string, number>();
+  for (const e of events) {
+    latestByAgent.set(e.agent, e);
+    actionsByAgent.set(e.agent, (actionsByAgent.get(e.agent) ?? 0) + 1);
+  }
 
   const activeRole = PHASE_ROLE[cursor.phase];
   const running = looksRunning(cursor.updatedAt) && cursor.phase !== "idle";
@@ -118,6 +165,7 @@ export async function buildSnapshot(): Promise<DashboardSnapshot> {
       lastMessage: last?.message ?? null,
       lastItemId: last?.itemId ?? null,
       lastAt: last?.ts ?? null,
+      actions: actionsByAgent.get(role) ?? 0,
     };
   });
 
@@ -143,8 +191,9 @@ export async function buildSnapshot(): Promise<DashboardSnapshot> {
       agent: e.agent,
       itemId: e.itemId,
       phase: e.phase,
+      attempt: e.attempt,
       message: e.message,
-      prUrl: typeof e.extra?.prUrl === "string" ? (e.extra.prUrl as string) : undefined,
+      prUrl: stringField(e.extra, "prUrl") ?? undefined,
     }));
 
   return {
@@ -162,5 +211,10 @@ export async function buildSnapshot(): Promise<DashboardSnapshot> {
     tickets,
     counts,
     timeline,
+    timing: {
+      startedAt: events[0]?.ts ?? null,
+      lastEventAt: events.at(-1)?.ts ?? null,
+    },
+    lastMerge: findLastMerge(events),
   };
 }
