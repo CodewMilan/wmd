@@ -5,7 +5,58 @@ import { dirname, join } from "node:path";
 import { buildSnapshot } from "./snapshot.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const indexHtmlPath = join(here, "public", "index.html");
+const publicDir = join(here, "public");
+const modulesDir = join(here, "..", "..", "node_modules");
+
+interface StaticFile {
+  path: string;
+  type: string;
+}
+
+const HTML = "text/html; charset=utf-8";
+const JS = "text/javascript; charset=utf-8";
+const CSS = "text/css; charset=utf-8";
+const WOFF2 = "font/woff2";
+
+const gsapFile = (name: string): StaticFile => ({ path: join(modulesDir, "gsap", "dist", name), type: JS });
+
+/**
+ * Every URL the dashboard serves, mapped to one fixed file. Requests never touch
+ * the filesystem with a path built from the URL, so there is no traversal surface.
+ */
+const ROUTES: Record<string, StaticFile> = {
+  "/": { path: join(publicDir, "landing.html"), type: HTML },
+  "/dashboard": { path: join(publicDir, "dashboard.html"), type: HTML },
+  "/assets/app.css": { path: join(publicDir, "assets", "app.css"), type: CSS },
+  "/assets/ui.js": { path: join(publicDir, "assets", "ui.js"), type: JS },
+  "/assets/pipeline.js": { path: join(publicDir, "assets", "pipeline.js"), type: JS },
+  "/assets/landing.js": { path: join(publicDir, "assets", "landing.js"), type: JS },
+  "/assets/dashboard.js": { path: join(publicDir, "assets", "dashboard.js"), type: JS },
+  "/vendor/gsap.js": gsapFile("gsap.min.js"),
+  "/vendor/ScrollTrigger.js": gsapFile("ScrollTrigger.min.js"),
+  "/vendor/SplitText.js": gsapFile("SplitText.min.js"),
+  "/vendor/DrawSVGPlugin.js": gsapFile("DrawSVGPlugin.min.js"),
+  "/vendor/MotionPathPlugin.js": gsapFile("MotionPathPlugin.min.js"),
+  "/vendor/ScrambleTextPlugin.js": gsapFile("ScrambleTextPlugin.min.js"),
+  "/fonts/geist.woff2": {
+    path: join(modulesDir, "@fontsource-variable", "geist", "files", "geist-latin-wght-normal.woff2"),
+    type: WOFF2,
+  },
+  "/fonts/geist-mono.woff2": {
+    path: join(modulesDir, "@fontsource-variable", "geist-mono", "files", "geist-mono-latin-wght-normal.woff2"),
+    type: WOFF2,
+  },
+  "/fonts/tiny5.woff2": {
+    path: join(modulesDir, "@fontsource", "tiny5", "files", "tiny5-latin-400-normal.woff2"),
+    type: WOFF2,
+  },
+};
+
+const ALIASES: Record<string, string> = {
+  "/index.html": "/",
+  "/dashboard/": "/dashboard",
+  "/dashboard.html": "/dashboard",
+};
 
 /**
  * A tiny read-only dashboard server. It never mutates run state; it only reads
@@ -25,10 +76,15 @@ export function startDashboard(port: number): Promise<{ port: number; close: () 
         res.end(JSON.stringify(snapshot));
         return;
       }
-      if (url.pathname === "/" || url.pathname === "/index.html") {
-        const html = await readFile(indexHtmlPath, "utf8");
-        res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-        res.end(html);
+      const file = ROUTES[ALIASES[url.pathname] ?? url.pathname];
+      if (file) {
+        const body = await readFile(file.path);
+        res.writeHead(200, {
+          "content-type": file.type,
+          "cache-control": "no-cache",
+          "x-content-type-options": "nosniff",
+        });
+        res.end(body);
         return;
       }
       res.writeHead(404, { "content-type": "text/plain" });
