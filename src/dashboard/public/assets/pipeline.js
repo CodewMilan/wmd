@@ -66,7 +66,7 @@ export function buildPipeline(host) {
     s("text", { class: "pipe-label teal", x: GATE_X, y: 304, "text-anchor": "middle", text: "QG" }),
   );
 
-  const nodes = STATIONS.map(stationNode);
+  const nodes = STATIONS.map((station, index) => stationNode(station, index));
   const token = s("circle", { class: "pipe-token", cx: 0, cy: 0, r: 7 });
 
   const svg = s(

@@ -219,17 +219,19 @@ function scrollScenes() {
   });
 }
 
-refresh();
+void refresh();
 globalThis.setInterval(refresh, 15000);
 
 if (canAnimate) {
-  document.fonts.ready.then(() => {
-    intro();
-    scrollScenes();
-    animateArt();
-    const ticker = startTicker(document.getElementById("ticker"));
-    playWhenVisible(document.getElementById("ticker"), ticker);
-  });
+  document.fonts.ready
+    .then(() => {
+      intro();
+      scrollScenes();
+      animateArt();
+      const ticker = startTicker(document.getElementById("ticker"));
+      playWhenVisible(document.getElementById("ticker"), ticker);
+    })
+    .catch(() => revealed("[data-reveal]"));
 } else {
   startTicker(document.getElementById("ticker"));
 }

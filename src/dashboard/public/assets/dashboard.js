@@ -307,4 +307,4 @@ async function start() {
   globalThis.setInterval(renderClock, 1000);
 }
 
-start();
+start().catch(() => revealed("[data-reveal]"));
