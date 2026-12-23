@@ -13,6 +13,7 @@ import { greet } from "./greet.ts";
 import { runHandoff } from "./handoff.ts";
 import { runHandoffs } from "./handoffs.ts";
 import { runHelp } from "./help.ts";
+import { runIdle } from "./idle.ts";
 import { runImport } from "./import.ts";
 import { runIncident } from "./incident.ts";
 import { runIncidents } from "./incidents.ts";
@@ -75,6 +76,7 @@ const commands: Record<string, (args: string[]) => number> = {
   timeline: runTimeline,
   tail: runTail,
   gaps: runGaps,
+  idle: runIdle,
   busiest: runBusiest,
   config: runConfig,
   whoami: runWhoami,
