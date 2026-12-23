@@ -22,6 +22,7 @@ const LINES = [
   "nightkit gaps        show gaps between shifts",
   "nightkit search      search notes",
   "nightkit tags        list tags with counts",
+  "nightkit mentions    list @mentions in notes",
   "nightkit rename-tag  rename a tag across notes",
   "nightkit archive     archive a shift",
   "nightkit archived    list archived shifts",

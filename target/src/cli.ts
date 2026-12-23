@@ -21,6 +21,7 @@ import { runIncident } from "./incident.ts";
 import { runIncidents } from "./incidents.ts";
 import { runLinks } from "./links.ts";
 import { runList } from "./list.ts";
+import { runMentions } from "./mentions.ts";
 import { runNote } from "./note.ts";
 import { runNow } from "./now.ts";
 import { runPin } from "./pin.ts";
@@ -58,6 +59,7 @@ const commands: Record<string, (args: string[]) => number> = {
   reopen: runReopen,
   report: runReport,
   links: runLinks,
+  mentions: runMentions,
   list: runList,
   undo: runUndo,
   edit: runEdit,
