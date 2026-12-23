@@ -1,12 +1,14 @@
 import { greet } from "./greet.ts";
 import { runNote } from "./note.ts";
 import { runStart } from "./start.ts";
+import { runStatus } from "./status.ts";
 
 const args = process.argv.slice(2);
 
 const commands: Record<string, (args: string[]) => number> = {
   start: runStart,
   note: runNote,
+  status: runStatus,
 };
 
 const command =
