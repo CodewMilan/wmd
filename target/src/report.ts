@@ -22,6 +22,16 @@ export function runReport(args: string[] = []): number {
     }
     wantedId = value.trim();
   }
+  let sinceMs: number | undefined;
+  const sinceIndex = args.indexOf("--since");
+  if (sinceIndex !== -1) {
+    const value = args[sinceIndex + 1];
+    sinceMs = value === undefined ? Number.NaN : Date.parse(value.trim());
+    if (Number.isNaN(sinceMs)) {
+      process.stderr.write("invalid --since value\n");
+      return 2;
+    }
+  }
   const shifts = listShifts();
   let shift = shifts[shifts.length - 1];
   if (wantedId !== undefined) {
@@ -35,12 +45,13 @@ export function runReport(args: string[] = []): number {
     process.stderr.write("no shifts yet\n");
     return 1;
   }
-  const shownNotes =
-    tagFilter === undefined
-      ? shift.notes
-      : shift.notes.filter((note) =>
-          (note.tags ?? []).some((tag) => tag.toLowerCase() === tagFilter),
-        );
+  const since = sinceMs;
+  const shownNotes = shift.notes
+    .filter(
+      (note) =>
+        tagFilter === undefined || (note.tags ?? []).some((tag) => tag.toLowerCase() === tagFilter),
+    )
+    .filter((note) => since === undefined || Date.parse(note.at) >= since);
   const end = shift.endedAt ?? nowIso();
   const elapsed = new Date(end).getTime() - new Date(shift.startedAt).getTime();
   if (args.includes("--json")) {
