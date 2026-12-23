@@ -24,6 +24,7 @@ import { runLinks } from "./links.ts";
 import { runList } from "./list.ts";
 import { runMentions } from "./mentions.ts";
 import { runMerge } from "./merge.ts";
+import { runMttr } from "./mttr.ts";
 import { runNote } from "./note.ts";
 import { runNow } from "./now.ts";
 import { runPin } from "./pin.ts";
@@ -64,6 +65,7 @@ const commands: Record<string, (args: string[]) => number> = {
   links: runLinks,
   mentions: runMentions,
   merge: runMerge,
+  mttr: runMttr,
   list: runList,
   undo: runUndo,
   edit: runEdit,
