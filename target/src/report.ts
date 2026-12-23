@@ -61,6 +61,12 @@ function incidentLines(incidents: Incident[]): string[] {
   return ["", "## Incidents", ...rows];
 }
 
+function checklistLines(shift: Shift): string[] {
+  const items = shift.checklist ?? [];
+  if (items.length === 0) return [];
+  return ["", "## Checklist", ...items.map((item) => `- [${item.done ? "x" : " "}] ${item.text}`)];
+}
+
 function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean, since?: number): string {
   const tagged =
     tagFilter === undefined
@@ -77,7 +83,8 @@ function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean
     const notes = shownNotes;
     const handoff = handoffTo === undefined ? {} : { handoffTo };
     const incidents = shift.incidents === undefined ? {} : { incidents: shift.incidents };
-    return `${JSON.stringify({ id, startedAt, endedAt, minutes, notes, ...handoff, ...incidents })}\n`;
+    const checklist = shift.checklist === undefined ? {} : { checklist: shift.checklist };
+    return `${JSON.stringify({ id, startedAt, endedAt, minutes, notes, ...handoff, ...incidents, ...checklist })}\n`;
   }
   const notes =
     shownNotes.length === 0
@@ -96,6 +103,7 @@ function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean
     `Notes: ${shownNotes.length}`,
     "",
     ...notes,
+    ...checklistLines(shift),
     ...incidentLines(shift.incidents ?? []),
   ];
   return `${lines.join("\n")}\n`;
