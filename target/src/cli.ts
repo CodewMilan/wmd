@@ -1,16 +1,18 @@
 import { greet } from "./greet.ts";
+import { runNote } from "./note.ts";
 import { runStart } from "./start.ts";
 
 const args = process.argv.slice(2);
 
-const commands: Record<string, () => number> = {
+const commands: Record<string, (args: string[]) => number> = {
   start: runStart,
+  note: runNote,
 };
 
 const command =
   args[0] !== undefined && Object.hasOwn(commands, args[0]) ? commands[args[0]] : undefined;
 if (command) {
-  process.exit(command());
+  process.exit(command(args.slice(1)));
 }
 
 const json = args.includes("--json");
