@@ -2,6 +2,7 @@ import { clock } from "./format.ts";
 import { readFlagValue } from "./flag-value.ts";
 import { readIdFlag } from "./id-flag.ts";
 import { readLimitFlag } from "./limit-flag.ts";
+import { readSinceFlag } from "./since-flag.ts";
 import { listShifts } from "./store.ts";
 import { readTagFlag } from "./tag-flag.ts";
 
@@ -17,7 +18,12 @@ export function runSearch(args: string[] = []): number {
   if (parsedShift === null) return 2;
   const shiftAt = limited.indexOf("--shift");
   const plain = shiftAt === -1 ? limited : limited.filter((_, i) => i !== shiftAt && i !== shiftAt + 1);
-  const pattern = readFlagValue(plain, "--regex", "regex");
+  const parsedSince = readSinceFlag(plain);
+  if (parsedSince === null) return 2;
+  const since = parsedSince.since;
+  const sinceAt = plain.indexOf("--since");
+  const unfiltered = sinceAt === -1 ? plain : plain.filter((_, i) => i !== sinceAt && i !== sinceAt + 1);
+  const pattern = readFlagValue(unfiltered, "--regex", "regex");
   if (pattern === null) return 2;
   let regex: RegExp | undefined;
   if (pattern !== undefined) {
@@ -28,8 +34,10 @@ export function runSearch(args: string[] = []): number {
       return 2;
     }
   }
-  const regexAt = plain.indexOf("--regex");
-  const parsed = readTagFlag(regexAt === -1 ? plain : plain.filter((_, i) => i !== regexAt && i !== regexAt + 1));
+  const regexAt = unfiltered.indexOf("--regex");
+  const parsed = readTagFlag(
+    regexAt === -1 ? unfiltered : unfiltered.filter((_, i) => i !== regexAt && i !== regexAt + 1),
+  );
   if (parsed === null) return 2;
   const query = parsed.rest.join(" ");
   if (regex === undefined && query.trim() === "" && parsed.tag === undefined) {
@@ -47,6 +55,7 @@ export function runSearch(args: string[] = []): number {
   for (const shift of shifts.filter((s) => wantedId === undefined || s.id === wantedId)) {
     for (const note of shift.notes) {
       const hit = regex === undefined ? note.text.toLowerCase().includes(needle) : regex.test(note.text);
+      if (since !== undefined && Date.parse(note.at) < since) continue;
       if (hit && (parsed.tag === undefined || note.tags.includes(parsed.tag))) {
         matches.push({ shift: shift.id, at: note.at, text: note.text, tags: note.tags });
       }
