@@ -1,5 +1,6 @@
 import { runArchive } from "./archive.ts";
 import { runArchived } from "./archived.ts";
+import { runAverage } from "./average.ts";
 import { runConfig } from "./config.ts";
 import { runDoctor } from "./doctor.ts";
 import { runDump } from "./dump.ts";
@@ -54,6 +55,7 @@ const commands: Record<string, (args: string[]) => number> = {
   pins: runPins,
   unpin: runUnpin,
   stats: runStats,
+  average: runAverage,
   streak: runStreak,
   export: runExport,
   doctor: runDoctor,
