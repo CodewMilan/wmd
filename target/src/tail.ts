@@ -3,7 +3,9 @@ import { parsePositiveInt } from "./positive-int.ts";
 import { listShifts } from "./store.ts";
 
 export function runTail(args: string[] = []): number {
-  const count = args[0] === undefined ? 5 : parsePositiveInt(args[0]);
+  const json = args.includes("--json");
+  const rest = args.filter((a) => a !== "--json");
+  const count = rest[0] === undefined ? 5 : parsePositiveInt(rest[0]);
   if (count === null) {
     process.stderr.write("n must be a positive integer\n");
     return 2;
@@ -14,6 +16,10 @@ export function runTail(args: string[] = []): number {
     return 1;
   }
   const notes = latest.notes.slice(-count);
+  if (json) {
+    process.stdout.write(`${JSON.stringify(notes.map((n) => ({ at: n.at, text: n.text })))}\n`);
+    return 0;
+  }
   process.stdout.write(notes.length === 0 ? "no notes\n" : notes.map((n) => `${clock(n.at)}  ${n.text}\n`).join(""));
   return 0;
 }
