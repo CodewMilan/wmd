@@ -1,5 +1,7 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import { config, runIdFrom } from "../config.ts";
 import { writeMorningReport } from "../report/morning.ts";
+import { readLogEvents } from "./log.ts";
 import type { Cursor, WorkItem } from "../types.ts";
 import { listChangedFiles } from "../tirion/invoke.ts";
 import { createCrewApp, runDeterministicStep } from "./crew.ts";
@@ -8,10 +10,11 @@ import {
   bumpAttempt,
   isTerminal,
   loadCursor,
+  loadProgress,
   saveCursor,
   setProgress,
 } from "./checkpoint.ts";
-import { seedQueueFromTickets } from "./queue.ts";
+import { loadQueue, seedQueueFromTickets } from "./queue.ts";
 
 type Crew = ReturnType<typeof createCrewApp>;
 
@@ -208,6 +211,32 @@ async function integrateItem(crew: Crew, cursor: Cursor, item: WorkItem): Promis
   return finishItem(crew, current, item, "done", `done ${item.id}${prRef} (${result.reason})`);
 }
 
+async function runStartedAt(runId: string): Promise<number> {
+  const first = (await readLogEvents(runId))[0];
+  const parsed = first ? Date.parse(first.ts) : Number.NaN;
+  return Number.isFinite(parsed) ? parsed : Date.now();
+}
+
+async function watchPass(crew: Crew, runId: string): Promise<void> {
+  const events = await readLogEvents(runId);
+  const pass = events.filter((event) => event.phase === "watch").length + 1;
+  const queue = await loadQueue();
+  const progress = await loadProgress();
+  const shippedAcceptance = queue.items
+    .filter((item) => progress.items[item.id] === "done")
+    .flatMap((item) => item.acceptanceTests);
+  const result = await runDeterministicStep("watch", crew, { shippedAcceptance });
+  await log(crew, {
+    runId,
+    itemId: null,
+    phase: "watch",
+    attempt: pass,
+    agent: "gatekeeper",
+    message: `watch #${pass}: ${result.reason}`,
+    extra: { ...result.extra, ok: result.ok },
+  });
+}
+
 export async function runLoop(options: { resume?: boolean } = {}): Promise<string> {
   const crew = createCrewApp();
   await seedQueueFromTickets();
@@ -243,9 +272,18 @@ export async function runLoop(options: { resume?: boolean } = {}): Promise<strin
     });
   }
 
+  const runStartMs = await runStartedAt(runId);
   while (true) {
     const item = await runDeterministicStep("scout", crew);
-    if (!item) break;
+    if (!item) {
+      const remaining = runStartMs + config.minRunMs - Date.now();
+      if (config.dryRun || remaining <= 0) break;
+      cursor = await saveCursor({ ...cursor, itemId: null, phase: "idle", branch: null, attempt: 0, filesChanged: [] });
+      await watchPass(crew, runId);
+      await sleep(Math.min(config.watchIntervalMs, Math.max(remaining, 0)));
+      options.resume = false;
+      continue;
+    }
 
     if (options.resume && cursor.itemId === item.id && !isTerminal(cursor.phase)) {
       cursor = await processItem(crew, cursor, item, cursor.phase);

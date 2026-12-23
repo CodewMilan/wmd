@@ -6,6 +6,7 @@ import { gatekeeper } from "./agents/gatekeeper.ts";
 import { reviewer } from "./agents/reviewer.ts";
 import { scout } from "./agents/scout.ts";
 import { scribe } from "./agents/scribe.ts";
+import { watchMain, type WatchResult } from "./agents/watcher.ts";
 import type { BuildResult, GateResult, IntegrateResult, ReviewResult, WorkItem } from "../types.ts";
 
 /**
@@ -21,12 +22,13 @@ import type { BuildResult, GateResult, IntegrateResult, ReviewResult, WorkItem }
  * orchestration, agent identities, and handoff order live in Omega.
  */
 
-export type CrewRole = "scout" | "builder" | "gatekeeper" | "reviewer" | "integrator" | "scribe";
+export type CrewRole = "scout" | "builder" | "gatekeeper" | "watch" | "reviewer" | "integrator" | "scribe";
 
 const TOOL_BY_ROLE: Record<CrewRole, string> = {
   scout: "pick_next",
   builder: "build_item",
   gatekeeper: "run_gate",
+  watch: "watch_main",
   reviewer: "review_diff",
   integrator: "integrate_branch",
   scribe: "write_log",
@@ -42,6 +44,7 @@ interface StepArgs {
   attempt?: number;
   branch?: string;
   filesChanged?: string[];
+  shippedAcceptance?: string[];
   logInput?: Parameters<typeof scribe>[0];
 }
 
@@ -83,6 +86,16 @@ function buildCrewApp(): OmegaApp {
     execute: async (input) => {
       const { item } = input as unknown as { item: WorkItem };
       return asJson(await gatekeeper(item));
+    },
+  });
+
+  const watchMainTool = defineTool({
+    name: "watch_main",
+    description: "Re-run main's tests, shipped acceptance tests, and read the Sonar gate on main.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: true },
+    execute: async (input) => {
+      const { shippedAcceptance } = input as unknown as { shippedAcceptance: string[] };
+      return asJson(await watchMain(shippedAcceptance));
     },
   });
 
@@ -145,8 +158,8 @@ function buildCrewApp(): OmegaApp {
         id: "gatekeeper",
         name: "Gatekeeper",
         instructions:
-          "Run tests and the SonarQube gate via run_gate. Pass only when every check is green. This is the only path to main.",
-        tools: [runGate],
+          "Run tests and the SonarQube gate via run_gate. Pass only when every check is green. This is the only path to main. When the queue is empty, watch main for regressions via watch_main.",
+        tools: [runGate, watchMainTool],
       }),
       agent({
         ...roleCommon,
@@ -212,6 +225,11 @@ export async function runDeterministicStep(
   app: OmegaApp,
   args: StepArgs,
 ): Promise<GateResult>;
+export async function runDeterministicStep(
+  role: "watch",
+  app: OmegaApp,
+  args: StepArgs,
+): Promise<WatchResult>;
 export async function runDeterministicStep(
   role: "reviewer",
   app: OmegaApp,

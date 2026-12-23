@@ -2,24 +2,30 @@
 id: FEAT-002
 title: Add a --shout flag that uppercases the greeting
 priority: 2
-maxFilesTouched: 3
+maxFilesTouched: 6
 scope:
-  - target/src/cli.ts
-  - target/src/greet.ts
-  - target/test/greet.test.ts
+  - target/src/*
+  - target/test/*
 acceptanceTests:
-  - test/greet.test.ts
+  - acceptance/FEAT-002.test.ts
 doNotTouch:
   - src/**
+  - target/acceptance/**
+  - target/package.json
+  - target/package-lock.json
+  - target/vitest.config.ts
+  - target/vitest.acceptance.config.ts
+  - target/CONVENTIONS.md
 ---
 
 ## Goal
-`nightkit --shout` prints `HELLO NIGHT`.
+`nightkit --shout` prints the greeting in uppercase.
 
 ## Behaviour
-- `--shout` uppercases the greeting.
-- Default output is unchanged.
+- `nightkit --shout` prints `HELLO NIGHT`.
+- `nightkit --shout milan` prints `HELLO MILAN`.
+- `nightkit --shout --json` prints `{"greeting":"HELLO NIGHT"}`.
+- Without `--shout`, output is unchanged (`hello night`).
 
-## Acceptance tests
-- shout mode uppercases
-- default greeting stays lowercase
+## Done when
+`target/acceptance/FEAT-002.test.ts` passes and `npm test` in `target/` stays green. Follow `target/CONVENTIONS.md`.

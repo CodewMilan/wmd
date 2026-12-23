@@ -1,0 +1,43 @@
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const cli = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
+
+export interface CliResult {
+  code: number | null;
+  out: string;
+  err: string;
+}
+
+export function freshHome(): string {
+  return mkdtempSync(join(tmpdir(), "nightkit-"));
+}
+
+export function at(time: string): string {
+  return `2026-12-23T${time}:00.000Z`;
+}
+
+export function nk(home: string, now: string, ...args: string[]): CliResult {
+  const result = spawnSync(process.execPath, [cli, ...args], {
+    encoding: "utf8",
+    env: { ...process.env, NIGHTKIT_HOME: home, NIGHTKIT_NOW: now },
+  });
+  return { code: result.status, out: result.stdout, err: result.stderr };
+}
+
+export function shiftFile(home: string, id: string): string {
+  return join(home, "shifts", `${id}.json`);
+}
+
+export function readShiftFile(home: string, id: string): unknown {
+  const path = shiftFile(home, id);
+  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
+}
+
+export function writeRawShiftFile(home: string, name: string, contents: string): void {
+  mkdirSync(join(home, "shifts"), { recursive: true });
+  writeFileSync(join(home, "shifts", name), contents, "utf8");
+}

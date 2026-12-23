@@ -2,25 +2,28 @@
 id: FEAT-003
 title: Reject an empty name with exit code 2
 priority: 3
-maxFilesTouched: 3
+maxFilesTouched: 6
 scope:
-  - target/src/cli.ts
-  - target/test/cli.empty.test.ts
+  - target/src/*
+  - target/test/*
 acceptanceTests:
-  - test/cli.empty.test.ts
+  - acceptance/FEAT-003.test.ts
 doNotTouch:
   - src/**
-  - target/src/greet.ts
+  - target/acceptance/**
+  - target/package.json
+  - target/package-lock.json
+  - target/vitest.config.ts
+  - target/vitest.acceptance.config.ts
+  - target/CONVENTIONS.md
 ---
 
 ## Goal
-If the name argument is empty, nightkit exits 2 and writes `name required` to stderr.
+An empty or whitespace-only name is bad input.
 
 ## Behaviour
-- `nightkit ""` exits 2
-- stderr is exactly `name required`
-- a normal name still greets
+- `nightkit ""` and `nightkit "   "` exit 2, print nothing to stdout, and write exactly `name required` plus a newline to stderr.
+- `nightkit milan` still prints `hello milan`.
 
-## Acceptance tests
-- empty name exits 2
-- stderr is `name required`
+## Done when
+`target/acceptance/FEAT-003.test.ts` passes and `npm test` in `target/` stays green. Follow `target/CONVENTIONS.md`.

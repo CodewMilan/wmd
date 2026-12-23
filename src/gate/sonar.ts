@@ -60,6 +60,20 @@ export async function checkSonarPullRequestGate(pullRequest: string): Promise<So
   );
 }
 
+/** Number of unresolved issues on main, or null when Sonar cannot be reached. */
+export async function countOpenIssues(): Promise<number | null> {
+  const url = new URL("/api/issues/search", config.sonarHost);
+  url.searchParams.set("componentKeys", config.sonarProject);
+  url.searchParams.set("resolved", "false");
+  url.searchParams.set("ps", "1");
+  const response = await fetch(url, {
+    headers: { Authorization: `Bearer ${config.sonarToken}` },
+  });
+  if (!response.ok) return null;
+  const body = (await response.json()) as { total?: number; paging?: { total?: number } };
+  return body.paging?.total ?? body.total ?? null;
+}
+
 /** Whether SonarCloud has produced an analysis for this PR yet. */
 export async function pullRequestAnalysisExists(pullRequest: string): Promise<boolean> {
   const url = new URL("/api/project_pull_requests/list", config.sonarHost);

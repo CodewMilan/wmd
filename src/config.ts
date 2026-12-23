@@ -25,8 +25,12 @@ export const config = {
   baseBranch: process.env.MOONLIGHTER_BASE_BRANCH ?? "main",
   mergeMethod: (process.env.MOONLIGHTER_MERGE_METHOD ?? "squash") as "squash" | "merge" | "rebase",
   // How long to wait for SonarCloud's PR analysis before giving up (ms).
-  sonarPollTimeoutMs: num("MOONLIGHTER_SONAR_POLL_TIMEOUT_MS", 240_000),
-  sonarPollIntervalMs: num("MOONLIGHTER_SONAR_POLL_INTERVAL_MS", 6_000),
+  sonarPollTimeoutMs: num("MOONLIGHTER_SONAR_POLL_TIMEOUT_MS", 600_000),
+  sonarPollIntervalMs: num("MOONLIGHTER_SONAR_POLL_INTERVAL_MS", 10_000),
+  sonarRetriggerMs: num("MOONLIGHTER_SONAR_RETRIGGER_MS", 150_000),
+  // After the queue drains, keep watching main until the run has lasted this long.
+  minRunMs: num("MOONLIGHTER_MIN_RUN_MINUTES", 0) * 60_000,
+  watchIntervalMs: num("MOONLIGHTER_WATCH_INTERVAL_MINUTES", 10) * 60_000,
 };
 
 export function nowIso(): string {

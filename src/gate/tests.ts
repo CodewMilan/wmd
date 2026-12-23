@@ -28,6 +28,24 @@ export async function runTargetTests(): Promise<{ ok: boolean; output: string }>
 
 export async function runAcceptanceTests(files: string[]): Promise<{ ok: boolean; output: string }> {
   if (files.length === 0) return { ok: true, output: "no acceptance tests listed" };
-  const result = await run("npx", ["vitest", "run", ...files], config.targetDir);
-  return { ok: result.code === 0, output: result.output };
+  // Pending tickets' acceptance tests live outside the default suite so they
+  // cannot fail `npm test` (or CI) before their ticket is built.
+  const acceptance = files.filter((file) => file.startsWith("acceptance/"));
+  const regular = files.filter((file) => !file.startsWith("acceptance/"));
+  const outputs: string[] = [];
+  if (acceptance.length > 0) {
+    const result = await run(
+      "npx",
+      ["vitest", "run", "--config", "vitest.acceptance.config.ts", ...acceptance],
+      config.targetDir,
+    );
+    outputs.push(result.output);
+    if (result.code !== 0) return { ok: false, output: outputs.join("\n") };
+  }
+  if (regular.length > 0) {
+    const result = await run("npx", ["vitest", "run", ...regular], config.targetDir);
+    outputs.push(result.output);
+    if (result.code !== 0) return { ok: false, output: outputs.join("\n") };
+  }
+  return { ok: true, output: outputs.join("\n") };
 }

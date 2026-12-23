@@ -84,14 +84,28 @@ async function openPullRequest(
   return { ok: true, reason: "opened PR", number: Number.isFinite(num) ? num : undefined, url };
 }
 
+// SonarCloud automatic analysis sometimes misses the PR-opened event; one new
+// push on the branch makes it scan. Done at most once per PR.
+async function retriggerSonar(branch: string): Promise<void> {
+  await run("git", ["commit", "--allow-empty", "-m", "Retrigger SonarCloud analysis"]);
+  await run("git", ["push", "origin", branch]);
+}
+
 async function waitForSonarPrGate(
   prNumber: number,
+  branch: string,
 ): Promise<{ ok: boolean; status: string; reason: string }> {
   const pr = String(prNumber);
-  const deadline = Date.now() + config.sonarPollTimeoutMs;
+  const started = Date.now();
+  const deadline = started + config.sonarPollTimeoutMs;
   let lastReason = "SonarCloud PR analysis did not appear in time";
+  let retriggered = false;
 
   while (Date.now() < deadline) {
+    if (!retriggered && Date.now() - started > config.sonarRetriggerMs) {
+      retriggered = true;
+      await retriggerSonar(branch);
+    }
     if (await pullRequestAnalysisExists(pr)) {
       const gate = await checkSonarPullRequestGate(pr);
       // NONE means analysis exists but gate not computed yet; keep polling.
@@ -136,7 +150,7 @@ export async function integrateBranch(item: WorkItem, branch: string): Promise<I
     return { ok: false, reason: pr.reason, branch, prUrl: pr.url };
   }
 
-  const gate = await waitForSonarPrGate(pr.number);
+  const gate = await waitForSonarPrGate(pr.number, branch);
   if (!gate.ok) {
     return {
       ok: false,

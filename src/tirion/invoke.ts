@@ -33,10 +33,22 @@ async function git(args: string[], cwd: string) {
   return runCommand("git", args, cwd);
 }
 
+/**
+ * Drop leftovers from a failed attempt inside the target app, then point local
+ * main at origin/main, so every ticket branches from what is actually merged.
+ */
+export async function syncMain(): Promise<void> {
+  const root = config.rootDir;
+  await git(["checkout", "HEAD", "--", "target"], root);
+  await git(["clean", "-fd", "--", "target/src", "target/test"], root);
+  await git(["fetch", "origin", config.baseBranch], root);
+  await git(["checkout", "-B", config.baseBranch, `origin/${config.baseBranch}`], root);
+}
+
 export async function ensureBranch(branch: string): Promise<void> {
   if (config.dryRun) return;
   const root = config.rootDir;
-  await git(["checkout", "main"], root);
+  await syncMain();
   const existing = await git(["rev-parse", "--verify", branch], root);
   if (existing.code === 0) {
     await git(["checkout", branch], root);
@@ -160,6 +172,11 @@ export async function buildWithTirion(item: WorkItem, branch: string): Promise<B
     `Touch at most ${item.maxFilesTouched} files.`,
     "Do not ask questions. If the spec is incomplete, stop and say underspecified.",
     "Make the acceptance tests pass. Do not weaken tests.",
+    "Read target/CONVENTIONS.md first and follow it.",
+    item.acceptanceTests.length
+      ? `Acceptance tests (read-only): ${item.acceptanceTests.map((file) => `target/${file}`).join(", ")}. Run them from target/ with: npx vitest run --config vitest.acceptance.config.ts ${item.acceptanceTests.join(" ")}`
+      : "",
+    "Do not commit, push, or switch branches; the crew does that.",
     "",
     item.spec,
   ]
