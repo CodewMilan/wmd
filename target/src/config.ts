@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { homeDir } from "./store.ts";
 
 const KEYS = ["name", "team"];
-const USAGE = "usage: nightkit config get|set <key> [value]\n";
+const USAGE = "usage: nightkit config get|set|list [key] [value]\n";
 
 function configPath(): string {
   return join(homeDir(), "config.json");
@@ -20,8 +20,18 @@ function fail(message: string, code: number): number {
   return code;
 }
 
+function listConfig(): number {
+  const config = loadConfig();
+  const lines = KEYS.filter((key) => Object.hasOwn(config, key)).map(
+    (key) => `${key} = ${config[key]}\n`,
+  );
+  process.stdout.write(lines.length > 0 ? lines.join("") : "no config set\n");
+  return 0;
+}
+
 export function runConfig(args: string[]): number {
   const [sub, key, ...rest] = args;
+  if (sub === "list") return listConfig();
   if ((sub !== "get" && sub !== "set") || key === undefined) return fail(USAGE, 2);
   if (sub === "set" && rest.length === 0) return fail(USAGE, 2);
   if (!KEYS.includes(key)) return fail(`unknown config key: ${key}\n`, 2);
