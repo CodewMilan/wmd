@@ -9,6 +9,7 @@ const LINES = [
   "nightkit undo     undo the last change",
   "nightkit stats    show totals across shifts",
   "nightkit export   export shifts",
+  "nightkit tags     count tag usage across shifts",
   "nightkit help     show this usage",
 ];
 
