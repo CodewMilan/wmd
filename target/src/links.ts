@@ -15,7 +15,8 @@ export function runLinks(args: string[] = []): number {
     process.stdout.write(`${JSON.stringify(links)}\n`);
     return 0;
   }
-  const lines = links.map((l) => `${l.shift}  ${clock(l.at)}  ${l.url}  ${l.text}\n`);
+  const shown = args.includes("--first") ? links.slice(0, 1) : links;
+  const lines = shown.map((l) => `${l.shift}  ${clock(l.at)}  ${l.url}  ${l.text}\n`);
   process.stdout.write(lines.length === 0 ? "no links\n" : lines.join(""));
   return 0;
 }
