@@ -21,10 +21,14 @@ function setDone(arg: string | undefined, done: boolean): number {
   return 0;
 }
 
-function listItems(): number {
+function listItems(json: boolean): number {
   const latest = listShifts().at(-1);
   if (latest === undefined) return fail("no shifts yet\n", 1);
   const items = latest.checklist ?? [];
+  if (json) {
+    process.stdout.write(`${JSON.stringify(items)}\n`);
+    return 0;
+  }
   const lines = items.map((item, i) => `[${item.done ? "x" : " "}] ${i + 1} ${item.text}\n`);
   process.stdout.write(items.length === 0 ? "no checklist items\n" : lines.join(""));
   return 0;
@@ -41,7 +45,8 @@ function clearDone(): number {
 }
 
 export function runChecklist(args: string[]): number {
-  if (args.length === 0) return listItems();
+  if (args.length === 0) return listItems(false);
+  if (args.length === 1 && args[0] === "--json") return listItems(true);
   if (args[0] === "done") return setDone(args[1], true);
   if (args[0] === "undone") return setDone(args[1], false);
   if (args[0] === "clear") return clearDone();
