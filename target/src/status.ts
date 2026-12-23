@@ -16,8 +16,9 @@ export function runStatus(args: string[] = []): number {
     );
     return 0;
   }
+  const by = shift.owner ? ` · by ${shift.owner}` : "";
   process.stdout.write(
-    `shift ${shift.id} · open · ${plural(shift.notes.length, "note")} · ${formatDuration(elapsed)}\n`,
+    `shift ${shift.id} · open · ${plural(shift.notes.length, "note")} · ${formatDuration(elapsed)}${by}\n`,
   );
   return 0;
 }
