@@ -2,7 +2,7 @@ import { plural } from "./format.ts";
 import { printMatchingNotes } from "./note-list.ts";
 import { listShifts } from "./store.ts";
 
-const isPinned = (n: { pinned?: boolean }): boolean => n.pinned === true;
+export const isPinned = (n: { pinned?: boolean }): boolean => n.pinned === true;
 
 export function runPins(args: string[] = []): number {
   if (args.includes("--count")) {
