@@ -1,16 +1,39 @@
+import { atTimeToday, parseAtTime } from "./at-time.ts";
 import { formatDuration, plural } from "./format.ts";
 import { nowIso, openShift, saveShift } from "./store.ts";
 
-export function runEnd(): number {
+export function runEnd(args: string[] = []): number {
   const shift = openShift();
   if (!shift) {
     process.stderr.write("no open shift\n");
     return 1;
   }
   const now = nowIso();
-  shift.endedAt = now;
+  let endedAt = now;
+  const atIndex = args.indexOf("--at");
+  if (atIndex !== -1) {
+    const atTime = parseAtTime(args[atIndex + 1]);
+    if (atTime === null) {
+      process.stderr.write("invalid --at value\n");
+      return 2;
+    }
+    endedAt = atTimeToday(now, atTime);
+    const lastEntry = Math.max(
+      Date.parse(shift.startedAt),
+      ...shift.notes.map((note) => Date.parse(note.at)),
+    );
+    if (Date.parse(endedAt) < lastEntry) {
+      process.stderr.write("end time before last entry\n");
+      return 2;
+    }
+    if (Date.parse(endedAt) > Date.parse(now)) {
+      process.stderr.write("end time in the future\n");
+      return 2;
+    }
+  }
+  shift.endedAt = endedAt;
   saveShift(shift);
-  const elapsed = new Date(now).getTime() - new Date(shift.startedAt).getTime();
+  const elapsed = Date.parse(endedAt) - Date.parse(shift.startedAt);
   process.stdout.write(
     `ended ${shift.id} · ${plural(shift.notes.length, "note")} · ${formatDuration(elapsed)}\n`,
   );
