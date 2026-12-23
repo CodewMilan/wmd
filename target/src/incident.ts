@@ -45,8 +45,29 @@ function ackIncident(arg: string | undefined): number {
   return 0;
 }
 
+/** Join title words; report and return null when the title is empty. */
+function requireTitle(words: string[]): string | null {
+  const title = words.join(" ");
+  if (title.trim() !== "") return title;
+  process.stderr.write("incident title required\n");
+  return null;
+}
+
+function renameIncident(args: string[]): number {
+  const target = resolveNumbered(args[0], "incident", (shift) => shift.incidents?.length ?? 0);
+  if ("code" in target) return target.code;
+  const title = requireTitle(args.slice(1));
+  if (title === null) return 2;
+  const { shift, n } = target;
+  shift.incidents![n - 1].title = title;
+  saveShift(shift);
+  process.stdout.write(`incident ${n} renamed: ${title}\n`);
+  return 0;
+}
+
 export function runIncident(args: string[]): number {
   if (args[0] === "close") return closeIncident(args[1]);
+  if (args[0] === "rename") return renameIncident(args.slice(1));
   if (args[0] === "ack") return ackIncident(args[1]);
   if (args[0] !== "open") {
     process.stderr.write(USAGE);
@@ -57,11 +78,8 @@ export function runIncident(args: string[]): number {
     process.stderr.write("no open shift\n");
     return 1;
   }
-  const title = args.slice(1).join(" ");
-  if (title.trim() === "") {
-    process.stderr.write("incident title required\n");
-    return 2;
-  }
+  const title = requireTitle(args.slice(1));
+  if (title === null) return 2;
   shift.incidents ??= [];
   shift.incidents.push({ title, openedAt: nowIso(), closedAt: null });
   saveShift(shift);
