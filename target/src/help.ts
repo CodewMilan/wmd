@@ -51,6 +51,7 @@ const LINES = [
   "nightkit average     show the average shift length",
   "nightkit busiest     show the busiest shift",
   "nightkit idle        show idle time between shifts",
+  "nightkit quiet       list quiet stretches in the latest shift (--min N)",
   "nightkit now         show the current time and open shift",
   "nightkit checklist   manage the open shift's checklist",
   "nightkit links       list links in notes",

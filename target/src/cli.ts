@@ -24,6 +24,7 @@ import { runHandoff } from "./handoff.ts";
 import { runHandoffs } from "./handoffs.ts";
 import { runHelp } from "./help.ts";
 import { runIdle } from "./idle.ts";
+import { runQuiet } from "./quiet.ts";
 import { runImport } from "./import.ts";
 import { runIncident } from "./incident.ts";
 import { runIncidents } from "./incidents.ts";
@@ -121,6 +122,7 @@ const commands: Record<string, (args: string[]) => number> = {
   gaps: runGaps,
   overlaps: runOverlaps,
   idle: runIdle,
+  quiet: runQuiet,
   busiest: runBusiest,
   heatmap: runHeatmap,
   checklist: runChecklist,
