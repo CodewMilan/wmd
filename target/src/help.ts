@@ -21,6 +21,7 @@ const LINES = [
   "nightkit tail        show the latest shift's last notes",
   "nightkit gaps        show gaps between shifts",
   "nightkit search      search notes",
+  "nightkit untag       remove a tag from a note",
   "nightkit tags        list tags with counts",
   "nightkit mentions    list @mentions in notes",
   "nightkit rename-tag  rename a tag across notes",
