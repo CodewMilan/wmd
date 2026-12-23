@@ -26,18 +26,22 @@ function fail(message: string, code: number): number {
   return code;
 }
 
-function listConfig(): number {
+function listConfig(json: boolean): number {
   const config = loadConfig();
-  const lines = KEYS.filter((key) => Object.hasOwn(config, key)).map(
-    (key) => `${key} = ${config[key]}\n`,
-  );
+  const setKeys = KEYS.filter((key) => Object.hasOwn(config, key));
+  if (json) {
+    const set = Object.fromEntries(setKeys.map((key) => [key, config[key]]));
+    process.stdout.write(`${JSON.stringify(set)}\n`);
+    return 0;
+  }
+  const lines = setKeys.map((key) => `${key} = ${config[key]}\n`);
   process.stdout.write(lines.length > 0 ? lines.join("") : "no config set\n");
   return 0;
 }
 
 export function runConfig(args: string[]): number {
   const [sub, key, ...rest] = args;
-  if (sub === "list") return listConfig();
+  if (sub === "list") return listConfig(args.includes("--json"));
   if (!SUBS.includes(sub) || key === undefined) return fail(USAGE, 2);
   if (sub === "set" && rest.length === 0) return fail(USAGE, 2);
   if (!KEYS.includes(key)) return fail(`unknown config key: ${key}\n`, 2);
