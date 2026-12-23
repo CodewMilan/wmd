@@ -1,5 +1,5 @@
 import { resolveNumbered } from "./note-number.ts";
-import { openShift, saveShift } from "./store.ts";
+import { listShifts, openShift, saveShift } from "./store.ts";
 
 const USAGE = "usage: nightkit checklist [add <text> | done <n>]\n";
 
@@ -20,7 +20,16 @@ function markDone(arg: string | undefined): number {
   return 0;
 }
 
+function listItems(): number {
+  const latest = listShifts().at(-1);
+  if (latest === undefined) return fail("no shifts yet\n", 1);
+  const items = latest.checklist ?? [];
+  const lines = items.map((item, i) => `[${item.done ? "x" : " "}] ${i + 1} ${item.text}\n`);
+  process.stdout.write(items.length === 0 ? "no checklist items\n" : lines.join(""));
+  return 0;
+}
 export function runChecklist(args: string[]): number {
+  if (args.length === 0) return listItems();
   if (args[0] === "done") return markDone(args[1]);
   if (args[0] !== "add") return fail(USAGE, 2);
   const shift = openShift();
