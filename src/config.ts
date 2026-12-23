@@ -30,6 +30,8 @@ export const config = {
   sonarRetriggerMs: num("MOONLIGHTER_SONAR_RETRIGGER_MS", 150_000),
   // After the queue drains, keep watching main until the run has lasted this long.
   minRunMs: num("MOONLIGHTER_MIN_RUN_MINUTES", 0) * 60_000,
+  // Stop picking new tickets after this long (0 = no limit); the current one finishes.
+  maxRunMs: num("MOONLIGHTER_MAX_RUN_MINUTES", 0) * 60_000,
   watchIntervalMs: num("MOONLIGHTER_WATCH_INTERVAL_MINUTES", 10) * 60_000,
 };
 

@@ -274,6 +274,7 @@ export async function runLoop(options: { resume?: boolean } = {}): Promise<strin
 
   const runStartMs = await runStartedAt(runId);
   while (true) {
+    if (config.maxRunMs > 0 && Date.now() - runStartMs >= config.maxRunMs) break;
     const item = await runDeterministicStep("scout", crew);
     if (!item) {
       const remaining = runStartMs + config.minRunMs - Date.now();
