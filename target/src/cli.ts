@@ -40,6 +40,7 @@ import { runStreak } from "./streak.ts";
 import { runTags } from "./tags.ts";
 import { runTail } from "./tail.ts";
 import { runTimeline } from "./timeline.ts";
+import { runToday } from "./today.ts";
 import { runUndo } from "./undo.ts";
 import { runUnpin } from "./unpin.ts";
 import { runVersion } from "./version.ts";
@@ -85,6 +86,7 @@ const commands: Record<string, (args: string[]) => number> = {
   "rename-tag": runRenameTag,
   timeline: runTimeline,
   tail: runTail,
+  today: runToday,
   gaps: runGaps,
   idle: runIdle,
   busiest: runBusiest,
