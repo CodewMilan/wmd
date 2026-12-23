@@ -1,9 +1,13 @@
 import { formatDuration } from "./format.ts";
+import { readPositiveIntFlag } from "./positive-int.ts";
 import { listShifts } from "./store.ts";
 
 export function runAverage(args: string[] = []): number {
   const json = args.includes("--json");
-  const ended = listShifts().filter((shift) => shift.endedAt !== null);
+  const last = readPositiveIntFlag(args, "--last", "last");
+  if (last === null) return 2;
+  const allEnded = listShifts().filter((shift) => shift.endedAt !== null);
+  const ended = last === undefined ? allEnded : allEnded.slice(-last);
   if (ended.length === 0) {
     process.stdout.write(
       json
