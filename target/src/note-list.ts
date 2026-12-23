@@ -1,6 +1,12 @@
-import { clock } from "./format.ts";
+import { clock, plural } from "./format.ts";
 import { listShifts } from "./store.ts";
 import type { Note } from "./store.ts";
+
+export function printMatchingCount(match: (note: Note) => boolean, word: string): number {
+  const total = listShifts().reduce((sum, shift) => sum + shift.notes.filter(match).length, 0);
+  process.stdout.write(`${plural(total, word)}\n`);
+  return 0;
+}
 
 export function printMatchingNotes(match: (note: Note) => boolean, none: string, json = false): number {
   if (json) {
