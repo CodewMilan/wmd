@@ -18,6 +18,7 @@ const LINES = [
   "nightkit daily       roll shifts up by day",
   "nightkit weekly      roll shifts up by ISO week",
   "nightkit timeline    show notes in time order",
+  "nightkit tail        show the latest shift's last notes",
   "nightkit gaps        show gaps between shifts",
   "nightkit search      search notes",
   "nightkit tags        list tags with counts",
