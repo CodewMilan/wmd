@@ -15,6 +15,11 @@ export function runEnd(args: string[] = [], handoffTo?: string): number {
     return 2;
   }
   if (noteIndex !== -1) args = args.slice(0, noteIndex);
+  const open = (shift.checklist ?? []).filter((item) => !item.done).length;
+  if (open > 0 && !args.includes("--force")) {
+    process.stderr.write(`${plural(open, "checklist item")} open (use --force)\n`);
+    return 1;
+  }
   const now = nowIso();
   let endedAt = now;
   const atIndex = args.indexOf("--at");
