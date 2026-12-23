@@ -45,4 +45,11 @@ describe("runTags", () => {
     expect(runTags()).toBe(0);
     expect(out()).toBe("c  2\na  1\nb  1\nc2  1\n");
   });
+
+  it("prints counts as JSON with --json", () => {
+    process.env.NIGHTKIT_HOME = homeWith([["b", "a"], ["b"]]);
+    const out = capture();
+    expect(runTags(["--json"])).toBe(0);
+    expect(out()).toBe('[{"tag":"b","count":2},{"tag":"a","count":1}]\n');
+  });
 });
