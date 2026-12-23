@@ -40,6 +40,7 @@ import { runStart } from "./start.ts";
 import { runStats } from "./stats.ts";
 import { runStatus } from "./status.ts";
 import { runStreak } from "./streak.ts";
+import { runSummary } from "./summary.ts";
 import { runTags } from "./tags.ts";
 import { runTail } from "./tail.ts";
 import { runTimeline } from "./timeline.ts";
@@ -78,6 +79,7 @@ const commands: Record<string, (args: string[]) => number> = {
   stats: runStats,
   average: runAverage,
   streak: runStreak,
+  summary: runSummary,
   export: runExport,
   doctor: runDoctor,
   dump: runDump,
