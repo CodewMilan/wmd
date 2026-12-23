@@ -54,6 +54,9 @@ export function runList(args: string[] = []): number {
   if (limit !== null) {
     shifts = shifts.slice(-limit);
   }
+  if (args.includes("--reverse")) {
+    shifts = [...shifts].reverse();
+  }
   if (json) {
     const summaries = shifts.map((s) => ({
       id: s.id,
