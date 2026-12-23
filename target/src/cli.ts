@@ -14,6 +14,7 @@ import { runNote } from "./note.ts";
 import { runPin } from "./pin.ts";
 import { runPins } from "./pins.ts";
 import { runPrune } from "./prune.ts";
+import { runRenameTag } from "./rename-tag.ts";
 import { runReport } from "./report.ts";
 import { runRestore } from "./restore.ts";
 import { runSearch } from "./search.ts";
@@ -51,6 +52,7 @@ const commands: Record<string, (args: string[]) => number> = {
   restore: runRestore,
   search: runSearch,
   tags: runTags,
+  "rename-tag": runRenameTag,
   timeline: runTimeline,
   gaps: runGaps,
   config: runConfig,
