@@ -1,5 +1,5 @@
 import { clock, formatDuration } from "./format.ts";
-import { listShifts, nowIso } from "./store.ts";
+import { listShifts, nowIso, type Shift } from "./store.ts";
 
 export function runReport(args: string[] = []): number {
   let tagFilter: string | undefined;
@@ -23,6 +23,20 @@ export function runReport(args: string[] = []): number {
     wantedId = value.trim();
   }
   const shifts = listShifts();
+  const json = args.includes("--json");
+  if (args.includes("--all")) {
+    if (shifts.length === 0) {
+      process.stderr.write("no shifts yet\n");
+      return 1;
+    }
+    if (json) {
+      const reports = shifts.map((s) => JSON.parse(renderReport(s, tagFilter, true)) as unknown);
+      process.stdout.write(`${JSON.stringify(reports)}\n`);
+    } else {
+      process.stdout.write(shifts.map((s) => renderReport(s, tagFilter, false)).join("\n"));
+    }
+    return 0;
+  }
   let shift = shifts[shifts.length - 1];
   if (wantedId !== undefined) {
     shift = shifts.find((s) => s.id === wantedId);
@@ -35,6 +49,11 @@ export function runReport(args: string[] = []): number {
     process.stderr.write("no shifts yet\n");
     return 1;
   }
+  process.stdout.write(renderReport(shift, tagFilter, json));
+  return 0;
+}
+
+function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean): string {
   const shownNotes =
     tagFilter === undefined
       ? shift.notes
@@ -43,12 +62,11 @@ export function runReport(args: string[] = []): number {
         );
   const end = shift.endedAt ?? nowIso();
   const elapsed = new Date(end).getTime() - new Date(shift.startedAt).getTime();
-  if (args.includes("--json")) {
+  if (json) {
     const minutes = Math.floor(Math.max(0, elapsed) / 60_000);
     const { id, startedAt, endedAt } = shift;
     const notes = shownNotes;
-    process.stdout.write(`${JSON.stringify({ id, startedAt, endedAt, minutes, notes })}\n`);
-    return 0;
+    return `${JSON.stringify({ id, startedAt, endedAt, minutes, notes })}\n`;
   }
   const notes =
     shownNotes.length === 0
@@ -67,6 +85,5 @@ export function runReport(args: string[] = []): number {
     "",
     ...notes,
   ];
-  process.stdout.write(`${lines.join("\n")}\n`);
-  return 0;
+  return `${lines.join("\n")}\n`;
 }
