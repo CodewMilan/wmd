@@ -3,7 +3,7 @@ import { readLimitFlag } from "./limit-flag.ts";
 import { readOnFlag } from "./on-flag.ts";
 import { readOwnerFlag } from "./owner-flag.ts";
 import { readSinceFlag } from "./since-flag.ts";
-import { listShifts } from "./store.ts";
+import { listShifts, nowIso } from "./store.ts";
 import { readTagFlag } from "./tag-flag.ts";
 
 export function runList(args: string[] = []): number {
@@ -57,8 +57,9 @@ export function runList(args: string[] = []): number {
     shifts = shifts.filter((s) => Date.parse(s.startedAt) >= since);
     if (shifts.length === 0) return empty("no shifts match");
   }
-  if (on !== undefined) {
-    shifts = shifts.filter((s) => s.startedAt.slice(0, 10) === on);
+  const days = [on, args.includes("--today") ? nowIso().slice(0, 10) : undefined].filter((d) => d !== undefined);
+  if (days.length > 0) {
+    shifts = shifts.filter((s) => days.every((d) => s.startedAt.slice(0, 10) === d));
     if (shifts.length === 0) return empty("no shifts match");
   }
   if (limit !== null) {
