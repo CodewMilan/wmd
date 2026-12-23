@@ -1,7 +1,9 @@
 import { formatDuration } from "./format.ts";
+import { runStatsByOwner } from "./stats-by-owner.ts";
 import { listShifts, nowIso } from "./store.ts";
 
 export function runStats(args: string[] = []): number {
+  if (args.includes("--by-owner")) return runStatsByOwner();
   const shifts = listShifts();
   const now = new Date(nowIso()).getTime();
   let notes = 0;
