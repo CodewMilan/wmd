@@ -2,6 +2,7 @@ import { runArchive } from "./archive.ts";
 import { runArchived } from "./archived.ts";
 import { runAverage } from "./average.ts";
 import { runBusiest } from "./busiest.ts";
+import { runHeatmap } from "./heatmap.ts";
 import { runChecklist } from "./checklist.ts";
 import { runCompare } from "./compare.ts";
 import { runConfig } from "./config.ts";
@@ -107,6 +108,7 @@ const commands: Record<string, (args: string[]) => number> = {
   gaps: runGaps,
   idle: runIdle,
   busiest: runBusiest,
+  heatmap: runHeatmap,
   checklist: runChecklist,
   compare: runCompare,
   config: runConfig,
