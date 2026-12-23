@@ -31,7 +31,7 @@ function removeItem(arg: string | undefined): number {
   return 0;
 }
 
-function listItems(mode: "text" | "json" | "count"): number {
+function listItems(mode: "text" | "json" | "count" | "open"): number {
   const latest = listShifts().at(-1);
   if (latest === undefined) return fail("no shifts yet\n", 1);
   const items = latest.checklist ?? [];
@@ -43,8 +43,10 @@ function listItems(mode: "text" | "json" | "count"): number {
     process.stdout.write(`${JSON.stringify(items)}\n`);
     return 0;
   }
-  const lines = items.map((item, i) => `[${item.done ? "x" : " "}] ${i + 1} ${item.text}\n`);
-  process.stdout.write(items.length === 0 ? "no checklist items\n" : lines.join(""));
+  const lines = items.map((item, i) => (mode === "open" && item.done ? "" : `[${item.done ? "x" : " "}] ${i + 1} ${item.text}\n`));
+  const empty = mode === "open" ? "no open items\n" : "no checklist items\n";
+  const text = lines.join("");
+  process.stdout.write(text === "" ? empty : text);
   return 0;
 }
 function clearDone(): number {
@@ -72,6 +74,7 @@ export function runChecklist(args: string[]): number {
   if (args.length === 0) return listItems("text");
   if (args.length === 1 && args[0] === "--json") return listItems("json");
   if (args.length === 1 && args[0] === "--count") return listItems("count");
+  if (args.length === 1 && args[0] === "--open") return listItems("open");
   if (args.length === 2 && args[0] === "done" && args[1] === "--all") return doneAll();
   if (args[0] === "done") return setDone(args[1], true);
   if (args[0] === "undone") return setDone(args[1], false);
