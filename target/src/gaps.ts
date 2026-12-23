@@ -1,14 +1,8 @@
 import { clock, formatDuration } from "./format.ts";
-import { listShifts, nowIso } from "./store.ts";
+import { listShifts, nowIso, type Shift } from "./store.ts";
 
-export function runGaps(args: string[] = []): number {
-  const shifts = listShifts();
-  const latest = shifts[shifts.length - 1];
-  if (latest === undefined) {
-    process.stderr.write("no shifts yet\n");
-    return 1;
-  }
-  const entries = [latest.startedAt, ...latest.notes.map((n) => n.at), latest.endedAt ?? nowIso()];
+function longestGap(shift: Shift): { ms: number; from: string; to: string } {
+  const entries = [shift.startedAt, ...shift.notes.map((n) => n.at), shift.endedAt ?? nowIso()];
   let best = 0;
   let bestMs = -1;
   for (let i = 1; i < entries.length; i++) {
@@ -18,15 +12,31 @@ export function runGaps(args: string[] = []): number {
       bestMs = gap;
     }
   }
-  if (args.includes("--json")) {
-    const minutes = Math.floor(bestMs / 60000);
-    process.stdout.write(
-      `${JSON.stringify({ minutes, from: entries[best - 1], to: entries[best] })}\n`,
-    );
+  return { ms: bestMs, from: entries[best - 1], to: entries[best] };
+}
+
+export function runGaps(args: string[] = []): number {
+  const shifts = listShifts();
+  const latest = shifts[shifts.length - 1];
+  if (latest === undefined) {
+    process.stderr.write("no shifts yet\n");
+    return 1;
+  }
+  if (args.includes("--all")) {
+    for (const shift of shifts) {
+      const gap = longestGap(shift);
+      process.stdout.write(
+        `${shift.id}  ${formatDuration(gap.ms)} (${clock(gap.from)}-${clock(gap.to)})\n`,
+      );
+    }
     return 0;
   }
-  process.stdout.write(
-    `longest quiet stretch: ${formatDuration(bestMs)} (${clock(entries[best - 1])}-${clock(entries[best])})\n`,
-  );
+  const { ms, from, to } = longestGap(latest);
+  if (args.includes("--json")) {
+    const minutes = Math.floor(ms / 60000);
+    process.stdout.write(`${JSON.stringify({ minutes, from, to })}\n`);
+    return 0;
+  }
+  process.stdout.write(`longest quiet stretch: ${formatDuration(ms)} (${clock(from)}-${clock(to)})\n`);
   return 0;
 }
