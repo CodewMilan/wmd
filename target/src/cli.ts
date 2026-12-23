@@ -23,6 +23,7 @@ import { runSearch } from "./search.ts";
 import { runStart } from "./start.ts";
 import { runStats } from "./stats.ts";
 import { runStatus } from "./status.ts";
+import { runStreak } from "./streak.ts";
 import { runTags } from "./tags.ts";
 import { runTimeline } from "./timeline.ts";
 import { runUndo } from "./undo.ts";
@@ -46,6 +47,7 @@ const commands: Record<string, (args: string[]) => number> = {
   pins: runPins,
   unpin: runUnpin,
   stats: runStats,
+  streak: runStreak,
   export: runExport,
   doctor: runDoctor,
   dump: runDump,
