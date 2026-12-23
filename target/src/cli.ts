@@ -33,6 +33,7 @@ import { runTimeline } from "./timeline.ts";
 import { runUndo } from "./undo.ts";
 import { runUnpin } from "./unpin.ts";
 import { runVersion } from "./version.ts";
+import { runWeekly } from "./weekly.ts";
 import { runWhoami } from "./whoami.ts";
 
 const args = process.argv.slice(2);
@@ -71,6 +72,7 @@ const commands: Record<string, (args: string[]) => number> = {
   gaps: runGaps,
   config: runConfig,
   whoami: runWhoami,
+  weekly: runWeekly,
   help: runHelp,
   "--help": runHelp,
   version: runVersion,
