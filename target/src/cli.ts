@@ -19,6 +19,7 @@ import { runIdle } from "./idle.ts";
 import { runImport } from "./import.ts";
 import { runIncident } from "./incident.ts";
 import { runIncidents } from "./incidents.ts";
+import { runLinks } from "./links.ts";
 import { runList } from "./list.ts";
 import { runNote } from "./note.ts";
 import { runNow } from "./now.ts";
@@ -56,6 +57,7 @@ const commands: Record<string, (args: string[]) => number> = {
   handoffs: runHandoffs,
   reopen: runReopen,
   report: runReport,
+  links: runLinks,
   list: runList,
   undo: runUndo,
   edit: runEdit,
