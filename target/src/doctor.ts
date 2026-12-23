@@ -1,10 +1,31 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
+import { plural } from "./format.ts";
 import type { Shift } from "./store.ts";
 import { homeDir } from "./store.ts";
 
+function quarantineCorrupt(home: string): number {
+  const dir = join(home, "shifts");
+  const names = existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith(".json")) : [];
+  let moved = 0;
+  for (const name of names) {
+    try {
+      JSON.parse(readFileSync(join(dir, name), "utf8"));
+    } catch {
+      mkdirSync(join(home, "corrupt"), { recursive: true });
+      renameSync(join(dir, name), join(home, "corrupt", name));
+      moved += 1;
+    }
+  }
+  return moved;
+}
+
 export function runDoctor(args: string[] = []): number {
   const home = homeDir();
+  if (args.includes("--fix")) {
+    process.stdout.write(`quarantined ${plural(quarantineCorrupt(home), "file")}\n`);
+    return 0;
+  }
   const dir = join(home, "shifts");
   let shifts = 0;
   let open = 0;
