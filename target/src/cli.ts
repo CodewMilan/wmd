@@ -1,3 +1,4 @@
+import { runConfig } from "./config.ts";
 import { runEdit } from "./edit.ts";
 import { runEnd } from "./end.ts";
 import { runExport } from "./export.ts";
@@ -31,6 +32,7 @@ const commands: Record<string, (args: string[]) => number> = {
   prune: runPrune,
   search: runSearch,
   tags: runTags,
+  config: runConfig,
   help: runHelp,
   "--help": runHelp,
   version: runVersion,
