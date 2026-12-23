@@ -15,6 +15,7 @@ export interface Shift {
   endedAt: string | null;
   notes: Note[];
   owner?: string;
+  handoffTo?: string;
 }
 
 export function homeDir(): string {
