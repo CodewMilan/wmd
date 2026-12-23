@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { run, seed } from "./helpers.ts";
+import { run, script } from "./helpers.ts";
 
 describe("FEAT-068 list --tag", () => {
-  const home = seed([
-    ["10:00", "start"],
-    ["10:10", "note", "--tag", "db", "one"],
-    ["11:00", "end"],
-    ["12:00", "start"],
-    ["12:10", "note", "two"],
-    ["13:00", "end"],
-    ["14:00", "start"],
-    ["14:10", "note", "--tag", "DB", "three"],
-  ]);
+  const home = script(`
+    10:00 start
+    10:10 note --tag db one
+    11:00 end
+    12:00 start
+    12:10 note two
+    13:00 end
+    14:00 start
+    14:10 note --tag DB three
+  `);
 
   it("keeps shifts with a note carrying the tag, case-insensitively", () => {
     expect(run(home, "15:00", "list", "--tag", "Db")).toEqual([

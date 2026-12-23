@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { run, seed } from "./helpers.ts";
+import { run, script } from "./helpers.ts";
 
 describe("FEAT-081 list --owner", () => {
-  const home = seed([
-    ["09:00", "config", "set", "name", "Milan"],
-    ["10:00", "start"],
-    ["11:00", "end"],
-    ["11:30", "config", "set", "name", "Sam"],
-    ["12:00", "start"],
-    ["13:00", "end"],
-    ["13:30", "config", "set", "name", "MILAN"],
-    ["14:00", "start"],
-  ]);
+  const home = script(`
+    09:00 config set name Milan
+    10:00 start
+    11:00 end
+    11:30 config set name Sam
+    12:00 start
+    13:00 end
+    13:30 config set name MILAN
+    14:00 start
+  `);
 
   it("keeps shifts opened by that owner, case-insensitively", () => {
     expect(run(home, "15:00", "list", "--owner", "milan")).toEqual([

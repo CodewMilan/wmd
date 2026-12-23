@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { at, freshHome, nk, readShiftFile } from "./helpers.ts";
+import { at, freshHome, nk, readShiftFile, script } from "./helpers.ts";
 
-function threeNotes(): string {
-  const home = freshHome();
-  nk(home, at("17:00"), "start");
-  nk(home, at("17:10"), "note", "one");
-  nk(home, at("17:20"), "note", "two");
-  nk(home, at("17:30"), "note", "three");
-  return home;
-}
+const threeNotes = (): string =>
+  script(`
+    17:00 start
+    17:10 note one
+    17:20 note two
+    17:30 note three
+  `);
 
 describe("FEAT-027 nightkit rm", () => {
   it("needs an open shift", () => {

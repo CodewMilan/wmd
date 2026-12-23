@@ -36,6 +36,24 @@ export function seed(steps: string[][], home: string = freshHome()): string {
   return home;
 }
 
+/**
+ * Replays a scenario written one step per line as `time command args...`.
+ * Double quotes keep an argument with spaces together, so `17:10 note "db down"` passes one note argument.
+ */
+export function script(text: string, home: string = freshHome()): string {
+  const steps = text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => [...line.matchAll(/"([^"]*)"|(\S+)/g)].map((match) => match[1] ?? match[2]));
+  return seed(steps, home);
+}
+
+/** Writes a shift file directly, for states the CLI cannot produce on its own (such as overlapping shifts). */
+export function rawShift(home: string, shift: { id: string; startedAt: string; endedAt: string | null }): void {
+  writeRawShiftFile(home, `${shift.id}.json`, `${JSON.stringify({ ...shift, notes: [] }, null, 2)}\n`);
+}
+
 /** Runs one command and returns `[exit code, stdout, stderr]` for a single assertion. */
 export function run(home: string, time: string, ...args: string[]): [number | null, string, string] {
   const result = nk(home, when(time), ...args);

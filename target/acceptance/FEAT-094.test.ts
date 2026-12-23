@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { run, seed } from "./helpers.ts";
+import { run, script } from "./helpers.ts";
 
 describe("FEAT-094 checklist in the report", () => {
-  const home = seed([
-    ["17:00", "start"],
-    ["17:05", "note", "paged"],
-    ["17:06", "checklist", "add", "rotate certs"],
-    ["17:07", "checklist", "add", "page db team"],
-    ["17:08", "checklist", "done", "1"],
-    ["17:10", "incident", "open", "db down"],
-  ]);
+  const home = script(`
+    17:00 start
+    17:05 note paged
+    17:06 checklist add "rotate certs"
+    17:07 checklist add "page db team"
+    17:08 checklist done 1
+    17:10 incident open "db down"
+  `);
 
   it("adds a Checklist section after the notes and before Incidents", () => {
     const out = run(home, "18:00", "report")[1];

@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { run, seed } from "./helpers.ts";
+import { run, script } from "./helpers.ts";
 
 describe("FEAT-105 handoffs --to", () => {
-  const home = seed([
-    ["10:00", "start"],
-    ["11:00", "handoff", "Sam"],
-    ["12:00", "start"],
-    ["13:00", "handoff", "Ana"],
-    ["14:00", "start"],
-    ["15:00", "handoff", "sam"],
-  ]);
+  const home = script(`
+    10:00 start
+    11:00 handoff Sam
+    12:00 start
+    13:00 handoff Ana
+    14:00 start
+    15:00 handoff sam
+  `);
 
   it("filters handoffs by recipient, case-insensitively", () => {
     expect(run(home, "16:00", "handoffs", "--to", "SAM")).toEqual([

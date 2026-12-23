@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { at, run, seed } from "./helpers.ts";
+import { at, run, script } from "./helpers.ts";
 
 describe("FEAT-064 incidents in the report", () => {
-  const home = seed([
-    ["17:00", "start"],
-    ["17:05", "note", "paged"],
-    ["17:10", "incident", "open", "db down"],
-    ["17:35", "incident", "close", "1"],
-    ["17:40", "incident", "open", "cert expired"],
-  ]);
+  const home = script(`
+    17:00 start
+    17:05 note paged
+    17:10 incident open "db down"
+    17:35 incident close 1
+    17:40 incident open "cert expired"
+  `);
 
   it("appends an Incidents section after the notes", () => {
     const out = run(home, "18:00", "report")[1];
