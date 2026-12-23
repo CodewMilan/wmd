@@ -1,5 +1,5 @@
 import { clock, formatDuration } from "./format.ts";
-import { listShifts, nowIso, type Shift } from "./store.ts";
+import { listShifts, nowIso, type Incident, type Shift } from "./store.ts";
 import { readTagFlag } from "./tag-flag.ts";
 
 export function runReport(args: string[] = []): number {
@@ -47,6 +47,16 @@ export function runReport(args: string[] = []): number {
   return 0;
 }
 
+function incidentLines(incidents: Incident[]): string[] {
+  if (incidents.length === 0) return [];
+  const rows = incidents.map((i) =>
+    i.closedAt === null
+      ? `- ${clock(i.openedAt)}-open ${i.title}`
+      : `- ${clock(i.openedAt)}-${clock(i.closedAt)} ${i.title} (${formatDuration(Date.parse(i.closedAt) - Date.parse(i.openedAt))})`,
+  );
+  return ["", "## Incidents", ...rows];
+}
+
 function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean): string {
   const shownNotes =
     tagFilter === undefined
@@ -61,7 +71,8 @@ function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean
     const { id, startedAt, endedAt, handoffTo } = shift;
     const notes = shownNotes;
     const handoff = handoffTo === undefined ? {} : { handoffTo };
-    return `${JSON.stringify({ id, startedAt, endedAt, minutes, notes, ...handoff })}\n`;
+    const incidents = shift.incidents === undefined ? {} : { incidents: shift.incidents };
+    return `${JSON.stringify({ id, startedAt, endedAt, minutes, notes, ...handoff, ...incidents })}\n`;
   }
   const notes =
     shownNotes.length === 0
@@ -80,6 +91,7 @@ function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean
     `Notes: ${shownNotes.length}`,
     "",
     ...notes,
+    ...incidentLines(shift.incidents ?? []),
   ];
   return `${lines.join("\n")}\n`;
 }
