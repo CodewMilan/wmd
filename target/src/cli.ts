@@ -41,6 +41,7 @@ import { runNow } from "./now.ts";
 import { runOverlaps } from "./overlaps.ts";
 import { runPin } from "./pin.ts";
 import { runPins } from "./pins.ts";
+import { runPing } from "./ping.ts";
 import { runPrune } from "./prune.ts";
 import { runRenameTag } from "./rename-tag.ts";
 import { runReopen } from "./reopen.ts";
@@ -87,6 +88,7 @@ const commands: Record<string, (args: string[]) => number> = {
   undo: runUndo,
   edit: runEdit,
   move: runMove,
+  ping: runPing,
   pin: runPin,
   pins: runPins,
   unpin: runUnpin,
