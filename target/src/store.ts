@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -31,6 +31,10 @@ export function saveShift(shift: Shift): void {
   const dir = shiftsDir();
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, `${shift.id}.json`), `${JSON.stringify(shift, null, 2)}\n`);
+}
+
+export function deleteShift(id: string): void {
+  rmSync(join(shiftsDir(), `${id}.json`), { force: true });
 }
 
 export function loadShift(id: string): Shift | null {
