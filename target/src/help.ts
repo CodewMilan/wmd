@@ -33,6 +33,7 @@ const LINES = [
   "nightkit dedupe      remove repeated notes",
   "nightkit export      export shifts",
   "nightkit dump        dump all data as JSON",
+  "nightkit backup      write a backup of all shifts",
   "nightkit import      import shifts",
   "nightkit doctor      check the data for problems",
   "nightkit config      show or change settings",
