@@ -16,6 +16,7 @@ const LINES = [
   "nightkit stats       show totals across shifts",
   "nightkit streak      show the current streak of shifts",
   "nightkit daily       roll shifts up by day",
+  "nightkit weekly      roll shifts up by ISO week",
   "nightkit timeline    show notes in time order",
   "nightkit gaps        show gaps between shifts",
   "nightkit search      search notes",
