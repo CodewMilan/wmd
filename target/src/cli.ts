@@ -29,6 +29,7 @@ import { runIncident } from "./incident.ts";
 import { runIncidents } from "./incidents.ts";
 import { runLinks } from "./links.ts";
 import { runLast } from "./last.ts";
+import { runLongest } from "./longest.ts";
 import { runList } from "./list.ts";
 import { runMentions } from "./mentions.ts";
 import { runMerge } from "./merge.ts";
@@ -115,6 +116,7 @@ const commands: Record<string, (args: string[]) => number> = {
   tail: runTail,
   first: runFirst,
   last: runLast,
+  longest: runLongest,
   today: runToday,
   gaps: runGaps,
   overlaps: runOverlaps,
