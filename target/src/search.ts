@@ -1,11 +1,16 @@
 import { clock } from "./format.ts";
 import { readFlagValue } from "./flag-value.ts";
+import { readLimitFlag } from "./limit-flag.ts";
 import { listShifts } from "./store.ts";
 import { readTagFlag } from "./tag-flag.ts";
 
 export function runSearch(args: string[] = []): number {
   const json = args.includes("--json");
-  const plain = args.filter((arg) => arg !== "--json");
+  const withLimit = args.filter((arg) => arg !== "--json");
+  const limit = readLimitFlag(withLimit);
+  if (limit === null) return 2;
+  const limitAt = withLimit.indexOf("--limit");
+  const plain = limitAt === -1 ? withLimit : withLimit.filter((_, i) => i !== limitAt && i !== limitAt + 1);
   const pattern = readFlagValue(plain, "--regex", "regex");
   if (pattern === null) return 2;
   let regex: RegExp | undefined;
@@ -26,7 +31,7 @@ export function runSearch(args: string[] = []): number {
     return 2;
   }
   const needle = query.toLowerCase();
-  const matches: { shift: string; at: string; text: string; tags: string[] }[] = [];
+  let matches: { shift: string; at: string; text: string; tags: string[] }[] = [];
   for (const shift of listShifts()) {
     for (const note of shift.notes) {
       const hit = regex === undefined ? note.text.toLowerCase().includes(needle) : regex.test(note.text);
@@ -35,6 +40,7 @@ export function runSearch(args: string[] = []): number {
       }
     }
   }
+  if (limit !== undefined) matches = matches.slice(0, limit);
   if (json) {
     process.stdout.write(`${JSON.stringify(matches)}\n`);
     return 0;
