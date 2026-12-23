@@ -4,7 +4,8 @@ import type { Incident } from "./store.ts";
 
 function describe(incident: Incident, n: number): string {
   if (incident.closedAt === null) {
-    return `#${n} open since ${clock(incident.openedAt)} · ${incident.title}\n`;
+    const acked = incident.ackedAt === undefined ? "" : ` (acked ${clock(incident.ackedAt)})`;
+    return `#${n} open since ${clock(incident.openedAt)}${acked} · ${incident.title}\n`;
   }
   const span = `${clock(incident.openedAt)}-${clock(incident.closedAt)}`;
   const ms = Date.parse(incident.closedAt) - Date.parse(incident.openedAt);

@@ -14,6 +14,7 @@ export interface Incident {
   title: string;
   openedAt: string;
   closedAt: string | null;
+  ackedAt?: string;
 }
 
 export interface ChecklistItem {
