@@ -9,6 +9,7 @@ import { runDaily } from "./daily.ts";
 import { runDoctor } from "./doctor.ts";
 import { runDump } from "./dump.ts";
 import { runEdit } from "./edit.ts";
+import { runMove } from "./move.ts";
 import { runEnd } from "./end.ts";
 import { runExport } from "./export.ts";
 import { runGaps } from "./gaps.ts";
@@ -73,6 +74,7 @@ const commands: Record<string, (args: string[]) => number> = {
   list: runList,
   undo: runUndo,
   edit: runEdit,
+  move: runMove,
   pin: runPin,
   pins: runPins,
   unpin: runUnpin,

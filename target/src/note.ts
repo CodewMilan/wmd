@@ -1,4 +1,4 @@
-import { atTimeToday, parseAtTime } from "./at-time.ts";
+import { atTimeToday, noteTimeError, parseAtTime } from "./at-time.ts";
 import { isValidTag } from "./tag-flag.ts";
 import { nowIso, openShift, saveShift } from "./store.ts";
 
@@ -77,12 +77,9 @@ export function runNote(args: string[]): number {
   let noteAt = now;
   if (atTime !== null) {
     noteAt = atTimeToday(now, atTime);
-    if (Date.parse(noteAt) < Date.parse(shift.startedAt)) {
-      process.stderr.write("note time before shift start\n");
-      return 2;
-    }
-    if (Date.parse(noteAt) > Date.parse(now)) {
-      process.stderr.write("note time in the future\n");
+    const timeError = noteTimeError(noteAt, shift.startedAt, now);
+    if (timeError !== null) {
+      process.stderr.write(`${timeError}\n`);
       return 2;
     }
   }
