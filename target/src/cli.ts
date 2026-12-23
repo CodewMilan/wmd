@@ -27,6 +27,7 @@ import { runRenameTag } from "./rename-tag.ts";
 import { runReopen } from "./reopen.ts";
 import { runReport } from "./report.ts";
 import { runRestore } from "./restore.ts";
+import { runRm } from "./rm.ts";
 import { runSearch } from "./search.ts";
 import { runStart } from "./start.ts";
 import { runStats } from "./stats.ts";
@@ -59,6 +60,7 @@ const commands: Record<string, (args: string[]) => number> = {
   pin: runPin,
   pins: runPins,
   unpin: runUnpin,
+  rm: runRm,
   stats: runStats,
   average: runAverage,
   streak: runStreak,
