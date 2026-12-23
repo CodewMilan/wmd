@@ -47,6 +47,7 @@ export function runExport(args: string[] = []): number {
       );
   const header = all ? "shift,at,text,tags" : "at,text,tags";
   const rows = (all ? shifts : [latest]).flatMap(rowsOf);
-  process.stdout.write(`${[header, ...rows].join("\n")}\n`);
+  const lines = args.includes("--notes-only") ? rows : [header, ...rows];
+  process.stdout.write(`${lines.join("\n")}\n`);
   return 0;
 }
