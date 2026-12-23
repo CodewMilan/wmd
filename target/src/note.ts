@@ -1,5 +1,7 @@
 import { nowIso, openShift, saveShift } from "./store.ts";
 
+const MAX_NOTE_LENGTH = 280;
+
 export function runNote(args: string[]): number {
   const shift = openShift();
   if (!shift) {
@@ -32,6 +34,10 @@ export function runNote(args: string[]): number {
   const text = words.join(" ");
   if (text.trim() === "") {
     process.stderr.write("note text required\n");
+    return 2;
+  }
+  if (text.length > MAX_NOTE_LENGTH) {
+    process.stderr.write(`note too long (max ${MAX_NOTE_LENGTH} characters)\n`);
     return 2;
   }
   const now = nowIso();
