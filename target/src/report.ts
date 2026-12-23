@@ -1,4 +1,4 @@
-import { clock, formatDuration } from "./format.ts";
+import { clock, formatDuration, plural } from "./format.ts";
 import { listShifts, nowIso, type Incident, type Shift } from "./store.ts";
 import { readTagFlag } from "./tag-flag.ts";
 
@@ -43,8 +43,14 @@ export function runReport(args: string[] = []): number {
     process.stderr.write("no shifts yet\n");
     return 1;
   }
-  process.stdout.write(renderReport(shift, tagFilter, json));
+  process.stdout.write(args.includes("--brief") ? renderBrief(shift) : renderReport(shift, tagFilter, json));
   return 0;
+}
+
+function renderBrief(shift: Shift): string {
+  const elapsed = Date.parse(shift.endedAt ?? nowIso()) - Date.parse(shift.startedAt);
+  const state = shift.endedAt === null ? "open" : "ended";
+  return `${shift.id} · ${plural(shift.notes.length, "note")} · ${formatDuration(elapsed)} · ${state}\n`;
 }
 
 function incidentLines(incidents: Incident[]): string[] {
