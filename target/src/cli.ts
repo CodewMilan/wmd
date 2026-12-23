@@ -5,6 +5,7 @@ import { runNote } from "./note.ts";
 import { runReport } from "./report.ts";
 import { runStart } from "./start.ts";
 import { runStatus } from "./status.ts";
+import { runUndo } from "./undo.ts";
 
 const args = process.argv.slice(2);
 
@@ -15,6 +16,7 @@ const commands: Record<string, (args: string[]) => number> = {
   end: runEnd,
   report: runReport,
   list: runList,
+  undo: runUndo,
 };
 
 const command =
