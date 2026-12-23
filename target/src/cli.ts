@@ -1,6 +1,7 @@
 import { runArchive } from "./archive.ts";
 import { runArchived } from "./archived.ts";
 import { runAverage } from "./average.ts";
+import { runBackup } from "./backup.ts";
 import { runBusiest } from "./busiest.ts";
 import { runHeatmap } from "./heatmap.ts";
 import { runChecklist } from "./checklist.ts";
@@ -92,6 +93,7 @@ const commands: Record<string, (args: string[]) => number> = {
   doctor: runDoctor,
   dedupe: runDedupe,
   dump: runDump,
+  backup: runBackup,
   import: runImport,
   incident: runIncident,
   incidents: runIncidents,
