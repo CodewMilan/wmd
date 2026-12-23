@@ -8,6 +8,13 @@ export function runEnd(args: string[] = [], handoffTo?: string): number {
     process.stderr.write("no open shift\n");
     return 1;
   }
+  const noteIndex = args.indexOf("--note");
+  const noteText = noteIndex === -1 ? null : args.slice(noteIndex + 1).join(" ");
+  if (noteText !== null && noteText.trim() === "") {
+    process.stderr.write("note text required\n");
+    return 2;
+  }
+  if (noteIndex !== -1) args = args.slice(0, noteIndex);
   const now = nowIso();
   let endedAt = now;
   const atIndex = args.indexOf("--at");
@@ -31,6 +38,7 @@ export function runEnd(args: string[] = [], handoffTo?: string): number {
       return 2;
     }
   }
+  if (noteText !== null) shift.notes.push({ at: endedAt, text: noteText, tags: [] });
   shift.endedAt = endedAt;
   if (handoffTo !== undefined) shift.handoffTo = handoffTo;
   saveShift(shift);
