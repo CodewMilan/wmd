@@ -1,5 +1,4 @@
-import { formatDuration, plural } from "./format.ts";
-import { listShifts, nowIso } from "./store.ts";
+import { runRollup } from "./rollup.ts";
 
 const DAY_MS = 86_400_000;
 
@@ -14,27 +13,5 @@ export function isoWeekLabel(iso: string): string {
 }
 
 export function runWeekly(_args: string[] = []): number {
-  const shifts = listShifts();
-  if (shifts.length === 0) {
-    process.stdout.write("no shifts yet\n");
-    return 0;
-  }
-  const now = new Date(nowIso()).getTime();
-  const weeks = new Map<string, { shifts: number; notes: number; ms: number }>();
-  for (const shift of shifts) {
-    const label = isoWeekLabel(shift.startedAt);
-    const week = weeks.get(label) ?? { shifts: 0, notes: 0, ms: 0 };
-    const end = shift.endedAt === null ? now : new Date(shift.endedAt).getTime();
-    week.shifts += 1;
-    week.notes += shift.notes.length;
-    week.ms += end - new Date(shift.startedAt).getTime();
-    weeks.set(label, week);
-  }
-  // shifts are ordered oldest first and labels sort chronologically, so insertion order is oldest first
-  let out = "";
-  for (const [label, w] of weeks) {
-    out += `${label}  ${plural(w.shifts, "shift")}  ${plural(w.notes, "note")}  ${formatDuration(w.ms)}\n`;
-  }
-  process.stdout.write(out);
-  return 0;
+  return runRollup(isoWeekLabel);
 }
