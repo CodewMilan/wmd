@@ -1,7 +1,7 @@
 import { clock, formatDuration } from "./format.ts";
 import { listShifts, nowIso } from "./store.ts";
 
-export function runGaps(_args: string[] = []): number {
+export function runGaps(args: string[] = []): number {
   const shifts = listShifts();
   const latest = shifts[shifts.length - 1];
   if (latest === undefined) {
@@ -17,6 +17,13 @@ export function runGaps(_args: string[] = []): number {
       best = i;
       bestMs = gap;
     }
+  }
+  if (args.includes("--json")) {
+    const minutes = Math.floor(bestMs / 60000);
+    process.stdout.write(
+      `${JSON.stringify({ minutes, from: entries[best - 1], to: entries[best] })}\n`,
+    );
+    return 0;
   }
   process.stdout.write(
     `longest quiet stretch: ${formatDuration(bestMs)} (${clock(entries[best - 1])}-${clock(entries[best])})\n`,
