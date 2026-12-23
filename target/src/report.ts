@@ -19,7 +19,10 @@ export function runReport(args: string[] = []): number {
   const notes =
     shift.notes.length === 0
       ? ["- no notes"]
-      : shift.notes.map((note) => `- ${clock(note.at)} ${note.text}`);
+      : shift.notes.map((note) => {
+          const tags = (note.tags ?? []).map((tag) => ` #${tag}`).join("");
+          return `- ${clock(note.at)} ${note.text}${tags}`;
+        });
   const lines = [
     `# Shift ${shift.id}`,
     `Started: ${shift.startedAt}`,
