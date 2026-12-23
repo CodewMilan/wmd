@@ -41,6 +41,7 @@ import { runStats } from "./stats.ts";
 import { runStatus } from "./status.ts";
 import { runStreak } from "./streak.ts";
 import { runSummary } from "./summary.ts";
+import { runTag } from "./tag.ts";
 import { runTags } from "./tags.ts";
 import { runTail } from "./tail.ts";
 import { runTimeline } from "./timeline.ts";
@@ -91,6 +92,7 @@ const commands: Record<string, (args: string[]) => number> = {
   archived: runArchived,
   restore: runRestore,
   search: runSearch,
+  tag: runTag,
   tags: runTags,
   "rename-tag": runRenameTag,
   timeline: runTimeline,
