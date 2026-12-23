@@ -1,4 +1,5 @@
 import { plural } from "./format.ts";
+import { parsePositiveInt } from "./positive-int.ts";
 import { listShifts } from "./store.ts";
 import { readTagFlag } from "./tag-flag.ts";
 
@@ -16,10 +17,8 @@ export function runList(args: string[] = []): number {
   const limitIndex = args.indexOf("--limit");
   if (limitIndex !== -1) {
     const raw = args[limitIndex + 1];
-    if (raw === undefined || !/^\d+$/.test(raw) || Number(raw) < 1 || !Number.isSafeInteger(Number(raw))) {
-      return fail("limit must be a positive integer");
-    }
-    limit = Number(raw);
+    limit = parsePositiveInt(raw);
+    if (limit === null) return fail("limit must be a positive integer");
   }
 
   const json = args.includes("--json");
