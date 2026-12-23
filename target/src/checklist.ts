@@ -21,6 +21,16 @@ function setDone(arg: string | undefined, done: boolean): number {
   return 0;
 }
 
+function removeItem(arg: string | undefined): number {
+  const target = resolveNumbered(arg, "item", (shift) => shift.checklist?.length ?? 0);
+  if ("code" in target) return target.code;
+  const { shift, n } = target;
+  const [item] = shift.checklist!.splice(n - 1, 1);
+  saveShift(shift);
+  process.stdout.write(`item ${n} removed: ${item.text}\n`);
+  return 0;
+}
+
 function listItems(json: boolean): number {
   const latest = listShifts().at(-1);
   if (latest === undefined) return fail("no shifts yet\n", 1);
@@ -49,6 +59,7 @@ export function runChecklist(args: string[]): number {
   if (args.length === 1 && args[0] === "--json") return listItems(true);
   if (args[0] === "done") return setDone(args[1], true);
   if (args[0] === "undone") return setDone(args[1], false);
+  if (args[0] === "remove") return removeItem(args[1]);
   if (args[0] === "clear") return clearDone();
   if (args[0] !== "add") return fail(USAGE, 2);
   const shift = openShift();
