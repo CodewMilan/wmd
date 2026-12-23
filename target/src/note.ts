@@ -1,4 +1,5 @@
 import { atTimeToday, parseAtTime } from "./at-time.ts";
+import { isValidTag } from "./tag-flag.ts";
 import { nowIso, openShift, saveShift } from "./store.ts";
 
 const MAX_NOTE_LENGTH = 280;
@@ -21,6 +22,10 @@ export function runNote(args: string[]): number {
         return 2;
       }
       const tag = value.trim().toLowerCase();
+      if (!isValidTag(tag)) {
+        process.stderr.write(`invalid tag: ${tag}\n`);
+        return 2;
+      }
       if (!tags.includes(tag)) tags.push(tag);
     } else if (args[i] === "--at") {
       atTime = parseAtTime(args[++i]);

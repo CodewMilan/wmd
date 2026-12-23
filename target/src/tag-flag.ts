@@ -1,3 +1,7 @@
+export function isValidTag(tag: string): boolean {
+  return /^[a-z0-9-]+$/.test(tag);
+}
+
 /**
  * Read an optional `--tag <value>` pair from args. Returns the normalized tag (if given)
  * and the remaining args, or null after reporting "tag value required" on stderr.
