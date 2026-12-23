@@ -45,6 +45,19 @@ export function archiveShift(id: string): void {
   renameSync(join(shiftsDir(), `${id}.json`), join(dir, `${id}.json`));
 }
 
+export function isArchived(id: string): boolean {
+  return existsSync(join(homeDir(), "archive", `${id}.json`));
+}
+
+export function shiftExists(id: string): boolean {
+  return existsSync(join(shiftsDir(), `${id}.json`));
+}
+
+export function restoreShift(id: string): void {
+  mkdirSync(shiftsDir(), { recursive: true });
+  renameSync(join(homeDir(), "archive", `${id}.json`), join(shiftsDir(), `${id}.json`));
+}
+
 export function loadShift(id: string): Shift | null {
   const path = join(shiftsDir(), `${id}.json`);
   if (!existsSync(path)) return null;

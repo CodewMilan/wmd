@@ -14,6 +14,7 @@ import { runPin } from "./pin.ts";
 import { runPins } from "./pins.ts";
 import { runPrune } from "./prune.ts";
 import { runReport } from "./report.ts";
+import { runRestore } from "./restore.ts";
 import { runSearch } from "./search.ts";
 import { runStart } from "./start.ts";
 import { runStats } from "./stats.ts";
@@ -45,6 +46,7 @@ const commands: Record<string, (args: string[]) => number> = {
   import: runImport,
   prune: runPrune,
   archive: runArchive,
+  restore: runRestore,
   search: runSearch,
   tags: runTags,
   timeline: runTimeline,
