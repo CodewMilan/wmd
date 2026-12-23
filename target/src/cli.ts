@@ -9,6 +9,7 @@ import { runHelp } from "./help.ts";
 import { runImport } from "./import.ts";
 import { runList } from "./list.ts";
 import { runNote } from "./note.ts";
+import { runPin } from "./pin.ts";
 import { runPrune } from "./prune.ts";
 import { runReport } from "./report.ts";
 import { runSearch } from "./search.ts";
@@ -32,6 +33,7 @@ const commands: Record<string, (args: string[]) => number> = {
   list: runList,
   undo: runUndo,
   edit: runEdit,
+  pin: runPin,
   stats: runStats,
   export: runExport,
   dump: runDump,

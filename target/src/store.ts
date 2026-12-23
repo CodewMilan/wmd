@@ -6,6 +6,7 @@ export interface Note {
   at: string;
   text: string;
   tags: string[];
+  pinned?: boolean;
 }
 
 export interface Shift {
