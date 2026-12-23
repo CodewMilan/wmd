@@ -1,6 +1,7 @@
 import { clock, formatDuration, plural } from "./format.ts";
 import { readIdFlag } from "./id-flag.ts";
 import { listShifts, nowIso, type Incident, type Shift } from "./store.ts";
+import { readSinceFlag } from "./since-flag.ts";
 import { readTagFlag } from "./tag-flag.ts";
 
 export function runReport(args: string[] = []): number {
@@ -10,6 +11,9 @@ export function runReport(args: string[] = []): number {
   const parsedId = readIdFlag(args);
   if (parsedId === null) return 2;
   const wantedId = parsedId.id;
+  const parsedSince = readSinceFlag(args);
+  if (parsedSince === null) return 2;
+  const since = parsedSince.since;
   const shifts = listShifts();
   const json = args.includes("--json");
   if (args.includes("--all")) {
@@ -18,10 +22,10 @@ export function runReport(args: string[] = []): number {
       return 1;
     }
     if (json) {
-      const reports = shifts.map((s) => JSON.parse(renderReport(s, tagFilter, true)) as unknown);
+      const reports = shifts.map((s) => JSON.parse(renderReport(s, tagFilter, true, since)) as unknown);
       process.stdout.write(`${JSON.stringify(reports)}\n`);
     } else {
-      process.stdout.write(shifts.map((s) => renderReport(s, tagFilter, false)).join("\n"));
+      process.stdout.write(shifts.map((s) => renderReport(s, tagFilter, false, since)).join("\n"));
     }
     return 0;
   }
@@ -37,7 +41,7 @@ export function runReport(args: string[] = []): number {
     process.stderr.write("no shifts yet\n");
     return 1;
   }
-  process.stdout.write(args.includes("--brief") ? renderBrief(shift) : renderReport(shift, tagFilter, json));
+  process.stdout.write(args.includes("--brief") ? renderBrief(shift) : renderReport(shift, tagFilter, json, since));
   return 0;
 }
 
@@ -57,13 +61,14 @@ function incidentLines(incidents: Incident[]): string[] {
   return ["", "## Incidents", ...rows];
 }
 
-function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean): string {
-  const shownNotes =
+function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean, since?: number): string {
+  const tagged =
     tagFilter === undefined
       ? shift.notes
       : shift.notes.filter((note) =>
           (note.tags ?? []).some((tag) => tag.toLowerCase() === tagFilter),
         );
+  const shownNotes = since === undefined ? tagged : tagged.filter((note) => Date.parse(note.at) >= since);
   const end = shift.endedAt ?? nowIso();
   const elapsed = new Date(end).getTime() - new Date(shift.startedAt).getTime();
   if (json) {
