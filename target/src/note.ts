@@ -2,6 +2,7 @@ import { atTimeToday, parseAtTime } from "./at-time.ts";
 import { nowIso, openShift, saveShift } from "./store.ts";
 
 const MAX_NOTE_LENGTH = 280;
+const MAX_TAGS = 5;
 
 export function runNote(args: string[]): number {
   const shift = openShift();
@@ -30,6 +31,10 @@ export function runNote(args: string[]): number {
     } else {
       words.push(args[i]);
     }
+  }
+  if (tags.length > MAX_TAGS) {
+    process.stderr.write(`at most ${MAX_TAGS} tags per note\n`);
+    return 2;
   }
   const text = words.join(" ");
   if (text.trim() === "") {
