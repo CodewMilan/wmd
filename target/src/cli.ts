@@ -13,6 +13,7 @@ import { runHandoffs } from "./handoffs.ts";
 import { runHelp } from "./help.ts";
 import { runImport } from "./import.ts";
 import { runIncident } from "./incident.ts";
+import { runIncidents } from "./incidents.ts";
 import { runList } from "./list.ts";
 import { runNote } from "./note.ts";
 import { runPin } from "./pin.ts";
@@ -58,6 +59,7 @@ const commands: Record<string, (args: string[]) => number> = {
   dump: runDump,
   import: runImport,
   incident: runIncident,
+  incidents: runIncidents,
   prune: runPrune,
   archive: runArchive,
   archived: runArchived,
