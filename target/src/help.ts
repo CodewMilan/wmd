@@ -8,7 +8,7 @@ const LINES = [
   "nightkit report      print a shift report",
   "nightkit list        list all shifts",
   "nightkit undo        undo the last change",
-  "nightkit edit        edit a note in the open shift",
+  "nightkit edit        edit a note in the open shift (--append to add text)",
   "nightkit rm          delete a note from the open shift",
   "nightkit pin         pin a note",
   "nightkit unpin       unpin a note",
