@@ -1,3 +1,4 @@
+import { plural } from "./format.ts";
 import { readIdFlag } from "./id-flag.ts";
 import { readLimitFlag } from "./limit-flag.ts";
 import { readPositiveIntFlag } from "./positive-int.ts";
@@ -23,6 +24,10 @@ export function runTags(args: string[] = []): number {
     for (const note of shift.notes) {
       for (const tag of note.tags ?? []) counts.set(tag, (counts.get(tag) ?? 0) + 1);
     }
+  }
+  if (args.includes("--count")) {
+    process.stdout.write(`${plural(counts.size, "tag")}\n`);
+    return 0;
   }
   const rows = [...counts.entries()]
     .filter(([, count]) => count >= (min ?? 1))
