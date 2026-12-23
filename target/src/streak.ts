@@ -14,18 +14,26 @@ function bestStreak(days: Set<string>): number {
   return best;
 }
 
-export function runStreak(args: string[] = []): number {
-  const days = new Set(listShifts().map((s) => s.startedAt.slice(0, 10)));
-  if (args.includes("--best")) {
-    process.stdout.write(`best streak: ${plural(bestStreak(days), "day")}\n`);
-    return 0;
-  }
+function currentStreak(days: Set<string>): number {
   let day = new Date(nowIso()).getTime();
   let streak = 0;
   while (days.has(new Date(day).toISOString().slice(0, 10))) {
     streak += 1;
     day -= DAY_MS;
   }
-  process.stdout.write(`streak: ${plural(streak, "day")}\n`);
+  return streak;
+}
+
+export function runStreak(args: string[] = []): number {
+  const days = new Set(listShifts().map((s) => s.startedAt.slice(0, 10)));
+  if (args.includes("--json")) {
+    process.stdout.write(`${JSON.stringify({ current: currentStreak(days), best: bestStreak(days) })}\n`);
+    return 0;
+  }
+  if (args.includes("--best")) {
+    process.stdout.write(`best streak: ${plural(bestStreak(days), "day")}\n`);
+    return 0;
+  }
+  process.stdout.write(`streak: ${plural(currentStreak(days), "day")}\n`);
   return 0;
 }

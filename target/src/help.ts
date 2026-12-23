@@ -14,7 +14,7 @@ const LINES = [
   "nightkit unpin       unpin a note",
   "nightkit pins        list pinned notes",
   "nightkit stats       show totals across shifts",
-  "nightkit streak      show the current streak of shifts (--best: longest)",
+  "nightkit streak      show the current streak of shifts (--best: longest, --json: both)",
   "nightkit daily       roll shifts up by day",
   "nightkit weekly      roll shifts up by ISO week",
   "nightkit timeline    show notes in time order",
