@@ -3,7 +3,7 @@ const LINES = [
   "nightkit start       begin a new shift",
   "nightkit note        add a note to the open shift",
   "nightkit status      show the open shift",
-  "nightkit end         end the open shift",
+  "nightkit end         end the open shift (--dry-run to preview)",
   "nightkit reopen      reopen the last ended shift",
   "nightkit report      print a shift report",
   "nightkit list        list all shifts",

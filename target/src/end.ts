@@ -46,11 +46,12 @@ export function runEnd(args: string[] = [], handoffTo?: string): number {
   if (noteText !== null) shift.notes.push({ at: endedAt, text: noteText, tags: [] });
   shift.endedAt = endedAt;
   if (handoffTo !== undefined) shift.handoffTo = handoffTo;
-  saveShift(shift);
+  const dryRun = args.includes("--dry-run");
+  if (!dryRun) saveShift(shift);
   const elapsed = Date.parse(endedAt) - Date.parse(shift.startedAt);
   const handoff = handoffTo === undefined ? "" : ` · handed to ${handoffTo}`;
   process.stdout.write(
-    `ended ${shift.id} · ${plural(shift.notes.length, "note")} · ${formatDuration(elapsed)}${handoff}\n`,
+    `${dryRun ? "would end" : "ended"} ${shift.id} · ${plural(shift.notes.length, "note")} · ${formatDuration(elapsed)}${handoff}\n`,
   );
   return 0;
 }
