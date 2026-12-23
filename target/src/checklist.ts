@@ -1,7 +1,8 @@
+import { plural } from "./format.ts";
 import { resolveNumbered } from "./note-number.ts";
 import { listShifts, openShift, saveShift } from "./store.ts";
 
-const USAGE = "usage: nightkit checklist [add <text> | done <n>]\n";
+const USAGE = "usage: nightkit checklist [add <text> | done <n> | clear]\n";
 
 function fail(message: string, code: number): number {
   process.stderr.write(message);
@@ -28,10 +29,22 @@ function listItems(): number {
   process.stdout.write(items.length === 0 ? "no checklist items\n" : lines.join(""));
   return 0;
 }
+function clearDone(): number {
+  const shift = openShift();
+  if (!shift) return fail("no open shift\n", 1);
+  const items = shift.checklist ?? [];
+  const kept = items.filter((item) => !item.done);
+  shift.checklist = kept;
+  saveShift(shift);
+  process.stdout.write(`cleared ${plural(items.length - kept.length, "item")}\n`);
+  return 0;
+}
+
 export function runChecklist(args: string[]): number {
   if (args.length === 0) return listItems();
   if (args[0] === "done") return setDone(args[1], true);
   if (args[0] === "undone") return setDone(args[1], false);
+  if (args[0] === "clear") return clearDone();
   if (args[0] !== "add") return fail(USAGE, 2);
   const shift = openShift();
   if (!shift) return fail("no open shift\n", 1);
