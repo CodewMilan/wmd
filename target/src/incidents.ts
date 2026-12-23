@@ -33,6 +33,10 @@ export function runIncidents(args: string[] = []): number {
     return 1;
   }
   const incidents = latest.incidents ?? [];
+  if (args.includes("--json")) {
+    process.stdout.write(`${JSON.stringify(incidents)}\n`);
+    return 0;
+  }
   process.stdout.write(
     incidents.length === 0 ? "no incidents\n" : incidents.map((i, idx) => describe(i, idx + 1)).join(""),
   );
