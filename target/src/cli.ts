@@ -7,6 +7,7 @@ import { runCompare } from "./compare.ts";
 import { runConfig } from "./config.ts";
 import { runDaily } from "./daily.ts";
 import { runDoctor } from "./doctor.ts";
+import { runDedupe } from "./dedupe.ts";
 import { runDump } from "./dump.ts";
 import { runEdit } from "./edit.ts";
 import { runMove } from "./move.ts";
@@ -86,6 +87,7 @@ const commands: Record<string, (args: string[]) => number> = {
   summary: runSummary,
   export: runExport,
   doctor: runDoctor,
+  dedupe: runDedupe,
   dump: runDump,
   import: runImport,
   incident: runIncident,
