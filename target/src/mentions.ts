@@ -1,5 +1,5 @@
 import { clock } from "./format.ts";
-import { listShifts } from "./store.ts";
+import { selectShifts } from "./id-flag.ts";
 
 const MENTION = /(?:^|\s)@([\p{L}\p{N}_-]+)/gu;
 
@@ -9,10 +9,14 @@ export function mentionsIn(text: string): Set<string> {
 
 export function runMentions(args: string[] = []): number {
   const json = args.includes("--json");
-  const wanted = args.find((arg) => arg !== "--json")?.replace(/^@/, "").toLowerCase();
+  const selected = selectShifts(args);
+  if ("code" in selected) return selected.code;
+  const shiftAt = args.indexOf("--shift");
+  const rest = shiftAt === -1 ? args : args.filter((_, i) => i !== shiftAt && i !== shiftAt + 1);
+  const wanted = rest.find((arg) => arg !== "--json")?.replace(/^@/, "").toLowerCase();
   const counts = new Map<string, number>();
   const lines: string[] = [];
-  for (const shift of listShifts()) {
+  for (const shift of selected.shifts) {
     for (const note of shift.notes) {
       const names = mentionsIn(note.text);
       for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
