@@ -1,7 +1,7 @@
 import { formatDuration } from "./format.ts";
 import { listShifts, nowIso } from "./store.ts";
 
-export function runStats(_args: string[] = []): number {
+export function runStats(args: string[] = []): number {
   const shifts = listShifts();
   const now = new Date(nowIso()).getTime();
   let notes = 0;
@@ -14,6 +14,16 @@ export function runStats(_args: string[] = []): number {
     const ms = end - new Date(shift.startedAt).getTime();
     // shifts are ordered oldest first, so a strict comparison keeps the older one on a tie
     if (longest === null || ms > longest.ms) longest = { id: shift.id, ms };
+  }
+  if (args.includes("--json")) {
+    const json = {
+      shifts: shifts.length,
+      notes,
+      open,
+      longest: longest && { id: longest.id, minutes: Math.floor(longest.ms / 60000) },
+    };
+    process.stdout.write(`${JSON.stringify(json)}\n`);
+    return 0;
   }
   let out = `shifts: ${shifts.length}\nnotes: ${notes}\nopen: ${open}\n`;
   if (longest) out += `longest: ${longest.id} (${formatDuration(longest.ms)})\n`;
