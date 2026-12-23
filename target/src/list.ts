@@ -3,6 +3,7 @@ import { readLimitFlag } from "./limit-flag.ts";
 import { readOnFlag } from "./on-flag.ts";
 import { readOwnerFlag } from "./owner-flag.ts";
 import { readSinceFlag } from "./since-flag.ts";
+import { readPositiveIntFlag } from "./positive-int.ts";
 import { listShifts, nowIso } from "./store.ts";
 import { readTagFlag } from "./tag-flag.ts";
 
@@ -24,6 +25,8 @@ export function runList(args: string[] = []): number {
   const parsedLimit = readLimitFlag(args);
   if (parsedLimit === null) return 2;
   const limit = parsedLimit ?? null;
+  const minNotes = readPositiveIntFlag(args, "--min-notes", "min-notes");
+  if (minNotes === null) return 2;
 
   const json = args.includes("--json");
   const count = args.includes("--count");
@@ -55,6 +58,10 @@ export function runList(args: string[] = []): number {
   }
   if (since !== undefined) {
     shifts = shifts.filter((s) => Date.parse(s.startedAt) >= since);
+    if (shifts.length === 0) return empty("no shifts match");
+  }
+  if (minNotes !== undefined) {
+    shifts = shifts.filter((s) => s.notes.length >= minNotes);
     if (shifts.length === 0) return empty("no shifts match");
   }
   const days = [on, args.includes("--today") ? nowIso().slice(0, 10) : undefined].filter((d) => d !== undefined);
