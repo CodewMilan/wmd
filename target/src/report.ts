@@ -92,7 +92,8 @@ function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean
       : shownNotes.map((note) => {
           const tags = (note.tags ?? []).map((tag) => ` #${tag}`).join("");
           const mark = note.pinned ? " [pinned]" : "";
-          return `- ${clock(note.at)}${mark} ${note.text}${tags}`;
+          const link = note.link === undefined ? "" : ` (${note.link})`;
+          return `- ${clock(note.at)}${mark} ${note.text}${link}${tags}`;
         });
   const lines = [
     `# Shift ${shift.id}`,
