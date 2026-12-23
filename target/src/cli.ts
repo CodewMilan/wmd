@@ -3,6 +3,7 @@ import { runArchived } from "./archived.ts";
 import { runAverage } from "./average.ts";
 import { runBusiest } from "./busiest.ts";
 import { runConfig } from "./config.ts";
+import { runDaily } from "./daily.ts";
 import { runDoctor } from "./doctor.ts";
 import { runDump } from "./dump.ts";
 import { runEdit } from "./edit.ts";
@@ -84,6 +85,7 @@ const commands: Record<string, (args: string[]) => number> = {
   busiest: runBusiest,
   config: runConfig,
   whoami: runWhoami,
+  daily: runDaily,
   weekly: runWeekly,
   help: runHelp,
   "--help": runHelp,
