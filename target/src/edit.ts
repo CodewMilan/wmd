@@ -1,13 +1,28 @@
 import { resolveNote } from "./note-number.ts";
-import { saveShift } from "./store.ts";
+import type { NoteTarget } from "./note-number.ts";
+import { openShift, saveShift } from "./store.ts";
+
+function resolveLastNote(): NoteTarget {
+  const shift = openShift();
+  if (!shift) {
+    process.stderr.write("no open shift\n");
+    return { code: 1 };
+  }
+  if (shift.notes.length === 0) {
+    process.stderr.write("no notes to edit\n");
+    return { code: 1 };
+  }
+  return { shift, n: shift.notes.length };
+}
 
 export function runEdit(args: string[]): number {
+  const last = args[0] === "--last";
   const append = args[0] === "--append";
-  const rest = append ? args.slice(1) : args;
-  const target = resolveNote(rest[0]);
+  const rest = last || append ? args.slice(1) : args;
+  const target = last ? resolveLastNote() : resolveNote(rest[0]);
   if ("code" in target) return target.code;
   const { shift, n } = target;
-  const given = rest.slice(1).join(" ");
+  const given = (last ? rest : rest.slice(1)).join(" ");
   if (given.trim() === "") {
     process.stderr.write("note text required\n");
     return 2;
