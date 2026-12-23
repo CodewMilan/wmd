@@ -25,16 +25,17 @@ export function runReport(args: string[] = []): number {
   const json = args.includes("--json");
   const pinnedOnly = args.includes("--pinned");
   const noIncidents = args.includes("--no-incidents");
+  const noChecklist = args.includes("--no-checklist");
   if (args.includes("--all")) {
     if (shifts.length === 0) {
       process.stderr.write("no shifts yet\n");
       return 1;
     }
     if (json) {
-      const reports = shifts.map((s) => JSON.parse(renderReport(s, tagFilter, true, since, until, last, pinnedOnly, noIncidents)) as unknown);
+      const reports = shifts.map((s) => JSON.parse(renderReport(s, tagFilter, true, since, until, last, pinnedOnly, noIncidents, noChecklist)) as unknown);
       process.stdout.write(`${JSON.stringify(reports)}\n`);
     } else {
-      process.stdout.write(shifts.map((s) => renderReport(s, tagFilter, false, since, until, last, pinnedOnly, noIncidents)).join("\n"));
+      process.stdout.write(shifts.map((s) => renderReport(s, tagFilter, false, since, until, last, pinnedOnly, noIncidents, noChecklist)).join("\n"));
     }
     return 0;
   }
@@ -50,7 +51,7 @@ export function runReport(args: string[] = []): number {
     process.stderr.write("no shifts yet\n");
     return 1;
   }
-  process.stdout.write(args.includes("--brief") ? renderBrief(shift) : renderReport(shift, tagFilter, json, since, until, last, pinnedOnly, noIncidents));
+  process.stdout.write(args.includes("--brief") ? renderBrief(shift) : renderReport(shift, tagFilter, json, since, until, last, pinnedOnly, noIncidents, noChecklist));
   return 0;
 }
 
@@ -76,7 +77,7 @@ function checklistLines(shift: Shift): string[] {
   return ["", "## Checklist", ...items.map((item) => `- [${item.done ? "x" : " "}] ${item.text}`)];
 }
 
-function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean, since?: number, until?: number, last?: number, pinnedOnly = false, noIncidents = false): string {
+function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean, since?: number, until?: number, last?: number, pinnedOnly = false, noIncidents = false, noChecklist = false): string {
   const candidates = pinnedOnly ? shift.notes.filter(isPinned) : shift.notes;
   const tagged =
     tagFilter === undefined
@@ -97,7 +98,7 @@ function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean
     const notes = shownNotes;
     const handoff = handoffTo === undefined ? {} : { handoffTo };
     const incidents = shift.incidents === undefined || noIncidents ? {} : { incidents: shift.incidents };
-    const checklist = shift.checklist === undefined ? {} : { checklist: shift.checklist };
+    const checklist = shift.checklist === undefined || noChecklist ? {} : { checklist: shift.checklist };
     return `${JSON.stringify({ id, startedAt, endedAt, minutes, notes, ...handoff, ...incidents, ...checklist })}\n`;
   }
   const notes =
@@ -119,7 +120,7 @@ function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean
     `Notes: ${shownNotes.length}`,
     "",
     ...notes,
-    ...checklistLines(shift),
+    ...(noChecklist ? [] : checklistLines(shift)),
     ...incidentLines(noIncidents ? [] : (shift.incidents ?? [])),
   ];
   return `${lines.join("\n")}\n`;
