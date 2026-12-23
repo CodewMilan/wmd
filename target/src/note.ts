@@ -14,6 +14,7 @@ export function runNote(args: string[]): number {
   const words: string[] = [];
   const tags: string[] = [];
   let atTime: string | null = null;
+  let link: string | undefined;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--tag") {
       const value = args[++i];
@@ -27,6 +28,17 @@ export function runNote(args: string[]): number {
         return 2;
       }
       if (!tags.includes(tag)) tags.push(tag);
+    } else if (args[i] === "--link") {
+      const value = args[++i]?.trim();
+      if (!value || value.startsWith("--")) {
+        process.stderr.write("link value required\n");
+        return 2;
+      }
+      if (!/^https?:\/\//.test(value)) {
+        process.stderr.write("invalid link\n");
+        return 2;
+      }
+      link = value;
     } else if (args[i] === "--at") {
       atTime = parseAtTime(args[++i]);
       if (atTime === null) {
@@ -65,7 +77,7 @@ export function runNote(args: string[]): number {
   }
   let index = shift.notes.length;
   while (index > 0 && Date.parse(shift.notes[index - 1].at) > Date.parse(noteAt)) index--;
-  shift.notes.splice(index, 0, { at: noteAt, text, tags });
+  shift.notes.splice(index, 0, { at: noteAt, text, tags, ...(link !== undefined && { link }) });
   saveShift(shift);
   process.stdout.write(`noted (${shift.notes.length})\n`);
   return 0;
