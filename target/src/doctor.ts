@@ -22,8 +22,12 @@ function quarantineCorrupt(home: string): number {
 
 export function runDoctor(args: string[] = []): number {
   const home = homeDir();
+  const quiet = args.includes("--quiet");
+  const print = (text: string) => {
+    if (!quiet) process.stdout.write(text);
+  };
   if (args.includes("--fix")) {
-    process.stdout.write(`quarantined ${plural(quarantineCorrupt(home), "file")}\n`);
+    print(`quarantined ${plural(quarantineCorrupt(home), "file")}\n`);
     return 0;
   }
   const dir = join(home, "shifts");
@@ -42,10 +46,10 @@ export function runDoctor(args: string[] = []): number {
   }
   const healthy = corrupt === 0 && open <= 1;
   if (args.includes("--json")) {
-    process.stdout.write(`${JSON.stringify({ home, shifts, open, corrupt, ok: healthy })}\n`);
+    print(`${JSON.stringify({ home, shifts, open, corrupt, ok: healthy })}\n`);
     return healthy ? 0 : 1;
   }
-  process.stdout.write(
+  print(
     `home: ${home}\nshifts: ${shifts}\nopen: ${open}\ncorrupt: ${corrupt}\n${healthy ? "ok" : "problems found"}\n`,
   );
   return healthy ? 0 : 1;
