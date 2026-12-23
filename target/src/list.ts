@@ -1,5 +1,6 @@
 import { plural } from "./format.ts";
 import { parsePositiveInt } from "./positive-int.ts";
+import { readOwnerFlag } from "./owner-flag.ts";
 import { listShifts } from "./store.ts";
 import { readTagFlag } from "./tag-flag.ts";
 
@@ -12,6 +13,9 @@ export function runList(args: string[] = []): number {
   const parsedTag = readTagFlag(args);
   if (parsedTag === null) return 2;
   const tagFilter = parsedTag.tag;
+  const parsedOwner = readOwnerFlag(args);
+  if (parsedOwner === null) return 2;
+  const ownerFilter = parsedOwner.owner;
   const openOnly = args.includes("--open");
   let limit: number | null = null;
   const limitIndex = args.indexOf("--limit");
@@ -38,6 +42,10 @@ export function runList(args: string[] = []): number {
     shifts = shifts.filter((s) =>
       s.notes.some((note) => (note.tags ?? []).some((tag) => tag.toLowerCase() === tagFilter)),
     );
+    if (shifts.length === 0) return empty("no shifts match");
+  }
+  if (ownerFilter !== undefined) {
+    shifts = shifts.filter((s) => s.owner?.toLowerCase() === ownerFilter);
     if (shifts.length === 0) return empty("no shifts match");
   }
   if (limit !== null) {
