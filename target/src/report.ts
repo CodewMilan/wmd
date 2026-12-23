@@ -1,7 +1,7 @@
 import { clock, formatDuration, plural } from "./format.ts";
 import { readIdFlag } from "./id-flag.ts";
 import { listShifts, nowIso, type Incident, type Shift } from "./store.ts";
-import { readSinceFlag } from "./since-flag.ts";
+import { readSinceFlag, readUntilFlag } from "./since-flag.ts";
 import { readTagFlag } from "./tag-flag.ts";
 
 export function runReport(args: string[] = []): number {
@@ -14,6 +14,9 @@ export function runReport(args: string[] = []): number {
   const parsedSince = readSinceFlag(args);
   if (parsedSince === null) return 2;
   const since = parsedSince.since;
+  const parsedUntil = readUntilFlag(args);
+  if (parsedUntil === null) return 2;
+  const until = parsedUntil.until;
   const shifts = listShifts();
   const json = args.includes("--json");
   if (args.includes("--all")) {
@@ -22,10 +25,10 @@ export function runReport(args: string[] = []): number {
       return 1;
     }
     if (json) {
-      const reports = shifts.map((s) => JSON.parse(renderReport(s, tagFilter, true, since)) as unknown);
+      const reports = shifts.map((s) => JSON.parse(renderReport(s, tagFilter, true, since, until)) as unknown);
       process.stdout.write(`${JSON.stringify(reports)}\n`);
     } else {
-      process.stdout.write(shifts.map((s) => renderReport(s, tagFilter, false, since)).join("\n"));
+      process.stdout.write(shifts.map((s) => renderReport(s, tagFilter, false, since, until)).join("\n"));
     }
     return 0;
   }
@@ -41,7 +44,7 @@ export function runReport(args: string[] = []): number {
     process.stderr.write("no shifts yet\n");
     return 1;
   }
-  process.stdout.write(args.includes("--brief") ? renderBrief(shift) : renderReport(shift, tagFilter, json, since));
+  process.stdout.write(args.includes("--brief") ? renderBrief(shift) : renderReport(shift, tagFilter, json, since, until));
   return 0;
 }
 
@@ -67,14 +70,17 @@ function checklistLines(shift: Shift): string[] {
   return ["", "## Checklist", ...items.map((item) => `- [${item.done ? "x" : " "}] ${item.text}`)];
 }
 
-function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean, since?: number): string {
+function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean, since?: number, until?: number): string {
   const tagged =
     tagFilter === undefined
       ? shift.notes
       : shift.notes.filter((note) =>
           (note.tags ?? []).some((tag) => tag.toLowerCase() === tagFilter),
         );
-  const shownNotes = since === undefined ? tagged : tagged.filter((note) => Date.parse(note.at) >= since);
+  const shownNotes = tagged.filter((note) => {
+    const at = Date.parse(note.at);
+    return (since === undefined || at >= since) && (until === undefined || at < until);
+  });
   const end = shift.endedAt ?? nowIso();
   const elapsed = new Date(end).getTime() - new Date(shift.startedAt).getTime();
   if (json) {
