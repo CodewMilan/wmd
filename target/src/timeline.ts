@@ -1,8 +1,11 @@
 import { clock, formatDuration } from "./format.ts";
+import { readPositiveIntFlag } from "./positive-int.ts";
 import { listShifts } from "./store.ts";
 
 export function runTimeline(args: string[] = []): number {
   const json = args.includes("--json");
+  const last = readPositiveIntFlag(args, "--last", "last");
+  if (last === null) return 2;
   const shifts = listShifts();
   const latest = shifts[shifts.length - 1];
   if (latest === undefined) {
@@ -14,12 +17,13 @@ export function runTimeline(args: string[] = []): number {
     return 0;
   }
   let previous = new Date(latest.startedAt).getTime();
-  const entries = latest.notes.map((note) => {
+  const all = latest.notes.map((note) => {
     const at = new Date(note.at).getTime();
     const gap = at - previous;
     previous = at;
     return { at: note.at, gap, text: note.text };
   });
+  const entries = last === undefined ? all : all.slice(-last);
   if (json) {
     const out = entries.map((e) => ({
       at: e.at,
