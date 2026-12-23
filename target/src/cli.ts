@@ -8,6 +8,7 @@ import { runHeatmap } from "./heatmap.ts";
 import { runChecklist } from "./checklist.ts";
 import { runCompare } from "./compare.ts";
 import { runConfig } from "./config.ts";
+import { runCount } from "./count.ts";
 import { runDaily } from "./daily.ts";
 import { runDoctor } from "./doctor.ts";
 import { runDedupe } from "./dedupe.ts";
@@ -119,6 +120,7 @@ const commands: Record<string, (args: string[]) => number> = {
   checklist: runChecklist,
   compare: runCompare,
   config: runConfig,
+  count: runCount,
   whoami: runWhoami,
   words: runWords,
   daily: runDaily,
