@@ -17,6 +17,7 @@ import { runEdit } from "./edit.ts";
 import { runMove } from "./move.ts";
 import { runEnd } from "./end.ts";
 import { runExport } from "./export.ts";
+import { runFirst } from "./first.ts";
 import { runGaps } from "./gaps.ts";
 import { greet } from "./greet.ts";
 import { runHandoff } from "./handoff.ts";
@@ -111,6 +112,7 @@ const commands: Record<string, (args: string[]) => number> = {
   "rename-tag": runRenameTag,
   timeline: runTimeline,
   tail: runTail,
+  first: runFirst,
   today: runToday,
   gaps: runGaps,
   overlaps: runOverlaps,
