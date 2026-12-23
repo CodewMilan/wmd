@@ -1,10 +1,14 @@
 import { formatDuration } from "./format.ts";
 import { runStatsByOwner } from "./stats-by-owner.ts";
+import { readSinceFlag } from "./since-flag.ts";
 import { listShifts, nowIso } from "./store.ts";
 
 export function runStats(args: string[] = []): number {
   if (args.includes("--by-owner")) return runStatsByOwner();
-  const shifts = listShifts();
+  const parsedSince = readSinceFlag(args);
+  if (parsedSince === null) return 2;
+  const since = parsedSince.since;
+  const shifts = listShifts().filter((s) => since === undefined || Date.parse(s.startedAt) >= since);
   const now = new Date(nowIso()).getTime();
   let notes = 0;
   let open = 0;
