@@ -9,6 +9,12 @@ export interface Note {
   pinned?: boolean;
 }
 
+export interface Incident {
+  title: string;
+  openedAt: string;
+  closedAt: string | null;
+}
+
 export interface Shift {
   id: string;
   startedAt: string;
@@ -16,6 +22,7 @@ export interface Shift {
   notes: Note[];
   owner?: string;
   handoffTo?: string;
+  incidents?: Incident[];
 }
 
 export function homeDir(): string {
