@@ -29,6 +29,7 @@ const LINES = [
   "nightkit archived    list archived shifts",
   "nightkit restore     restore an archived shift",
   "nightkit prune       delete old shifts",
+  "nightkit dedupe      remove repeated notes",
   "nightkit export      export shifts",
   "nightkit dump        dump all data as JSON",
   "nightkit import      import shifts",
