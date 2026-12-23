@@ -4,6 +4,7 @@ import { runList } from "./list.ts";
 import { runNote } from "./note.ts";
 import { runReport } from "./report.ts";
 import { runStart } from "./start.ts";
+import { runStats } from "./stats.ts";
 import { runStatus } from "./status.ts";
 import { runUndo } from "./undo.ts";
 
@@ -17,6 +18,7 @@ const commands: Record<string, (args: string[]) => number> = {
   report: runReport,
   list: runList,
   undo: runUndo,
+  stats: runStats,
 };
 
 const command =
