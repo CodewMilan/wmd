@@ -3,6 +3,7 @@ import { runArchived } from "./archived.ts";
 import { runAverage } from "./average.ts";
 import { runBusiest } from "./busiest.ts";
 import { runChecklist } from "./checklist.ts";
+import { runCompare } from "./compare.ts";
 import { runConfig } from "./config.ts";
 import { runDaily } from "./daily.ts";
 import { runDoctor } from "./doctor.ts";
@@ -91,6 +92,7 @@ const commands: Record<string, (args: string[]) => number> = {
   idle: runIdle,
   busiest: runBusiest,
   checklist: runChecklist,
+  compare: runCompare,
   config: runConfig,
   whoami: runWhoami,
   daily: runDaily,
