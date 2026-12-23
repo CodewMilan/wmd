@@ -1,0 +1,44 @@
+import { spawnSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const cli = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
+const run = (home: string, now: string, ...args: string[]) =>
+  spawnSync(process.execPath, [cli, ...args], {
+    encoding: "utf8",
+    env: { ...process.env, NIGHTKIT_HOME: home, NIGHTKIT_NOW: now },
+  });
+
+function seeded(): string {
+  const home = mkdtempSync(join(tmpdir(), "nk-"));
+  run(home, "2026-12-23T17:00:00.000Z", "start");
+  run(home, "2026-12-23T17:10:00.000Z", "note", "--tag", "deploy", "early");
+  run(home, "2026-12-23T18:00:00.000Z", "note", "--tag", "deploy", "on time");
+  run(home, "2026-12-23T18:30:00.000Z", "note", "late");
+  return home;
+}
+
+describe("report --since", () => {
+  it("combines with --tag and --json", () => {
+    const home = seeded();
+    const now = "2026-12-23T19:00:00.000Z";
+    const tagged = run(home, now, "report", "--since", "2026-12-23T18:00:00.000Z", "--tag", "deploy");
+    expect(tagged.stdout).toContain("Notes: 1\n");
+    expect(tagged.stdout).toContain("on time");
+    const json = run(home, now, "report", "--since", "2026-12-23T18:00:00.000Z", "--json");
+    expect(JSON.parse(json.stdout).notes).toHaveLength(2);
+  });
+
+  it("rejects a missing or invalid value", () => {
+    const home = seeded();
+    const now = "2026-12-23T19:00:00.000Z";
+    for (const args of [["--since"], ["--since", "--json"], ["--since", "nope"]]) {
+      const result = run(home, now, "report", ...args);
+      expect(result.status).toBe(2);
+      expect(result.stderr).toBe("invalid --since value\n");
+    }
+  });
+});
