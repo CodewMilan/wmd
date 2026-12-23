@@ -1,6 +1,7 @@
 import { runArchive } from "./archive.ts";
 import { runArchived } from "./archived.ts";
 import { runConfig } from "./config.ts";
+import { runDoctor } from "./doctor.ts";
 import { runDump } from "./dump.ts";
 import { runEdit } from "./edit.ts";
 import { runEnd } from "./end.ts";
@@ -46,6 +47,7 @@ const commands: Record<string, (args: string[]) => number> = {
   unpin: runUnpin,
   stats: runStats,
   export: runExport,
+  doctor: runDoctor,
   dump: runDump,
   import: runImport,
   prune: runPrune,
