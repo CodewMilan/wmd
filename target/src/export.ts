@@ -1,4 +1,4 @@
-import { listShifts } from "./store.ts";
+import { listShifts, type Shift } from "./store.ts";
 
 export function csvField(value: string): string {
   return /[",\n\r]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
@@ -15,9 +15,13 @@ export function runExport(args: string[] = []): number {
     process.stderr.write("no shifts yet\n");
     return 1;
   }
-  const rows = latest.notes.map((n) =>
-    [csvField(n.at), csvField(n.text), csvField(n.tags.join(";"))].join(","),
-  );
-  process.stdout.write(`${["at,text,tags", ...rows].join("\n")}\n`);
+  const all = args.includes("--all");
+  const rowsOf = (shift: Shift): string[] =>
+    shift.notes.map((n) =>
+      [...(all ? [csvField(shift.id)] : []), csvField(n.at), csvField(n.text), csvField(n.tags.join(";"))].join(","),
+    );
+  const header = all ? "shift,at,text,tags" : "at,text,tags";
+  const rows = (all ? shifts : [latest]).flatMap(rowsOf);
+  process.stdout.write(`${[header, ...rows].join("\n")}\n`);
   return 0;
 }
