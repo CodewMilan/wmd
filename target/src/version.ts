@@ -7,7 +7,9 @@ export function runVersion(args: string[] = []): number {
   process.stdout.write(
     args.includes("--json")
       ? `${JSON.stringify({ name: "nightkit", version: pkg.version })}\n`
-      : `nightkit ${pkg.version}\n`,
+      : args.includes("--short")
+        ? `${pkg.version}\n`
+        : `nightkit ${pkg.version}\n`,
   );
   return 0;
 }
