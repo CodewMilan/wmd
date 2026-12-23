@@ -16,6 +16,7 @@ export function runList(args: string[] = []): number {
   if (parsedSince === null) return 2;
   const since = parsedSince.since;
   const openOnly = args.includes("--open");
+  const endedOnly = args.includes("--ended");
   const parsedLimit = readLimitFlag(args);
   if (parsedLimit === null) return 2;
   const limit = parsedLimit ?? null;
@@ -30,6 +31,9 @@ export function runList(args: string[] = []): number {
   if (openOnly) {
     shifts = shifts.filter((s) => s.endedAt === null);
     if (shifts.length === 0) return empty("no open shift");
+  } else if (endedOnly) {
+    shifts = shifts.filter((s) => s.endedAt !== null);
+    if (shifts.length === 0) return empty("no ended shifts");
   } else if (shifts.length === 0) {
     return empty("no shifts yet");
   }
