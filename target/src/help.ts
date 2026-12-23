@@ -45,7 +45,7 @@ const LINES = [
   "nightkit whoami      show the current owner",
   "nightkit version     print the version",
   "nightkit handoff     hand the open shift over",
-  "nightkit handoffs    list handoffs",
+  "nightkit handoffs    list handoffs (--last for the newest)",
   "nightkit incident    record an incident on the open shift",
   "nightkit incidents   list incidents",
   "nightkit average     show the average shift length",
