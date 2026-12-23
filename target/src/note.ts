@@ -3,7 +3,7 @@ import { isValidTag } from "./tag-flag.ts";
 import { nowIso, openShift, saveShift } from "./store.ts";
 
 const MAX_NOTE_LENGTH = 280;
-const MAX_TAGS = 5;
+export const MAX_TAGS = 5;
 
 export function runNote(args: string[]): number {
   const shift = openShift();
