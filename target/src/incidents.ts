@@ -39,6 +39,10 @@ export function runIncidents(args: string[] = []): number {
     process.stdout.write(`${open} open, ${incidents.length - open} closed\n`);
     return 0;
   }
+  if (args.includes("--latest")) {
+    process.stdout.write(incidents.length === 0 ? "no incidents\n" : describe(incidents[incidents.length - 1], incidents.length));
+    return 0;
+  }
   if (args.includes("--json")) {
     process.stdout.write(`${JSON.stringify(incidents)}\n`);
     return 0;
