@@ -7,6 +7,7 @@ export interface Note {
   text: string;
   tags: string[];
   link?: string;
+  sev?: number;
   pinned?: boolean;
 }
 
