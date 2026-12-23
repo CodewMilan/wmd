@@ -1,5 +1,6 @@
 import { clock } from "./format.ts";
 import { readFlagValue } from "./flag-value.ts";
+import { readIdFlag } from "./id-flag.ts";
 import { readLimitFlag } from "./limit-flag.ts";
 import { listShifts } from "./store.ts";
 import { readTagFlag } from "./tag-flag.ts";
@@ -10,7 +11,11 @@ export function runSearch(args: string[] = []): number {
   const limit = readLimitFlag(withLimit);
   if (limit === null) return 2;
   const limitAt = withLimit.indexOf("--limit");
-  const plain = limitAt === -1 ? withLimit : withLimit.filter((_, i) => i !== limitAt && i !== limitAt + 1);
+  const limited = limitAt === -1 ? withLimit : withLimit.filter((_, i) => i !== limitAt && i !== limitAt + 1);
+  const parsedShift = readIdFlag(limited, "--shift");
+  if (parsedShift === null) return 2;
+  const shiftAt = limited.indexOf("--shift");
+  const plain = shiftAt === -1 ? limited : limited.filter((_, i) => i !== shiftAt && i !== shiftAt + 1);
   const pattern = readFlagValue(plain, "--regex", "regex");
   if (pattern === null) return 2;
   let regex: RegExp | undefined;
@@ -32,7 +37,13 @@ export function runSearch(args: string[] = []): number {
   }
   const needle = query.toLowerCase();
   let matches: { shift: string; at: string; text: string; tags: string[] }[] = [];
-  for (const shift of listShifts()) {
+  const shifts = listShifts();
+  const wantedId = parsedShift.id;
+  if (wantedId !== undefined && !shifts.some((s) => s.id === wantedId)) {
+    process.stderr.write(`unknown shift: ${wantedId}\n`);
+    return 1;
+  }
+  for (const shift of shifts.filter((s) => wantedId === undefined || s.id === wantedId)) {
     for (const note of shift.notes) {
       const hit = regex === undefined ? note.text.toLowerCase().includes(needle) : regex.test(note.text);
       if (hit && (parsed.tag === undefined || note.tags.includes(parsed.tag))) {
