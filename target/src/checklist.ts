@@ -8,15 +8,15 @@ function fail(message: string, code: number): number {
   return code;
 }
 
-function markDone(arg: string | undefined): number {
+function setDone(arg: string | undefined, done: boolean): number {
   const target = resolveNumbered(arg, "item", (shift) => shift.checklist?.length ?? 0);
   if ("code" in target) return target.code;
   const { shift, n } = target;
   const item = shift.checklist![n - 1];
-  if (item.done) return fail(`item ${n} already done\n`, 1);
-  item.done = true;
+  if (item.done === done) return fail(done ? `item ${n} already done\n` : `item ${n} is not done\n`, 1);
+  item.done = done;
   saveShift(shift);
-  process.stdout.write(`item ${n} done\n`);
+  process.stdout.write(done ? `item ${n} done\n` : `item ${n} reopened\n`);
   return 0;
 }
 
@@ -30,7 +30,8 @@ function listItems(): number {
 }
 export function runChecklist(args: string[]): number {
   if (args.length === 0) return listItems();
-  if (args[0] === "done") return markDone(args[1]);
+  if (args[0] === "done") return setDone(args[1], true);
+  if (args[0] === "undone") return setDone(args[1], false);
   if (args[0] !== "add") return fail(USAGE, 2);
   const shift = openShift();
   if (!shift) return fail("no open shift\n", 1);
