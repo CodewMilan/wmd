@@ -25,9 +25,8 @@ export function runStatus(args: string[] = []): number {
   }
   if (json) {
     const minutes = Math.floor(elapsed / 60000);
-    process.stdout.write(
-      `${JSON.stringify({ open: true, id: shift.id, notes: shift.notes.length, minutes })}\n`,
-    );
+    const body = { open: true, id: shift.id, notes: shift.notes.length, minutes };
+    process.stdout.write(`${JSON.stringify(shift.owner ? { ...body, owner: shift.owner } : body)}\n`);
     return 0;
   }
   const by = shift.owner ? ` · by ${shift.owner}` : "";
