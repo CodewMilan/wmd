@@ -48,6 +48,7 @@ import { runTimeline } from "./timeline.ts";
 import { runToday } from "./today.ts";
 import { runUndo } from "./undo.ts";
 import { runUnpin } from "./unpin.ts";
+import { runUntag } from "./untag.ts";
 import { runUrgent } from "./urgent.ts";
 import { runVersion } from "./version.ts";
 import { runWeekly } from "./weekly.ts";
@@ -93,6 +94,7 @@ const commands: Record<string, (args: string[]) => number> = {
   restore: runRestore,
   search: runSearch,
   tag: runTag,
+  untag: runUntag,
   tags: runTags,
   "rename-tag": runRenameTag,
   timeline: runTimeline,
