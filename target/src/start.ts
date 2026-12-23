@@ -10,6 +10,13 @@ export function runStart(args: string[] = []): number {
     process.stderr.write(`shift already open: ${open.id}\n`);
     return 1;
   }
+  const noteIndex = args.indexOf("--note");
+  const noteText = noteIndex === -1 ? null : args.slice(noteIndex + 1).join(" ");
+  if (noteText !== null && noteText.trim() === "") {
+    process.stderr.write("note text required\n");
+    return 2;
+  }
+  if (noteIndex !== -1) args = args.slice(0, noteIndex);
   const now = nowIso();
   let startedAt = now;
   const atIndex = args.indexOf("--at");
@@ -26,6 +33,7 @@ export function runStart(args: string[] = []): number {
     }
   }
   const shift: Shift = { id: shiftIdFor(startedAt), startedAt, endedAt: null, notes: [] };
+  if (noteText !== null) shift.notes.push({ at: startedAt, text: noteText, tags: [] });
   const owner = loadConfig().name?.trim() ?? "";
   if (owner !== "") shift.owner = owner;
   saveShift(shift);
