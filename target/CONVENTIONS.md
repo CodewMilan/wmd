@@ -33,3 +33,11 @@ nightkit is a small CLI for keeping a night-shift log. Every ticket in `tickets/
 
 - Acceptance tests live in `target/acceptance/` and are read-only. Run one with `npx vitest run --config vitest.acceptance.config.ts acceptance/FEAT-0NN.test.ts` from `target/`.
 - You may add unit tests under `target/test/`. `npm test` from `target/` must stay green.
+
+## Duplication (the Sonar gate checks this)
+
+The SonarCloud PR gate fails when more than 3% of the new lines duplicate existing code, and the acceptance tests count as existing code. Most rejected PRs so far failed on this alone.
+
+- Do not copy acceptance tests, or their setup blocks, into `target/test/`. The acceptance test already covers the command end to end.
+- A unit test is optional. If you add one, keep it short: import the function you wrote and check it directly, without spawning the CLI or replaying a shift scenario.
+- Before writing a helper, look for one in `store.ts`, `format.ts` or another command module and reuse it. When two commands need the same parsing (a note number, a `--flag value` pair, an `HH:MM` time), put it in one shared module and import it from both.

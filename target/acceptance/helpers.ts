@@ -28,6 +28,20 @@ export function nk(home: string, now: string, ...args: string[]): CliResult {
   return { code: result.status, out: result.stdout, err: result.stderr };
 }
 
+const when = (time: string): string => (time.includes("T") ? time : at(time));
+
+/** Replays `[time, ...args]` steps against one home. Times are `HH:MM` on the test day or full ISO strings. */
+export function seed(steps: string[][], home: string = freshHome()): string {
+  for (const [time, ...args] of steps) nk(home, when(time), ...args);
+  return home;
+}
+
+/** Runs one command and returns `[exit code, stdout, stderr]` for a single assertion. */
+export function run(home: string, time: string, ...args: string[]): [number | null, string, string] {
+  const result = nk(home, when(time), ...args);
+  return [result.code, result.out, result.err];
+}
+
 export function shiftFile(home: string, id: string): string {
   return join(home, "shifts", `${id}.json`);
 }
