@@ -15,6 +15,7 @@ export function runNote(args: string[]): number {
   const tags: string[] = [];
   let atTime: string | null = null;
   let link: string | undefined;
+  let sev: number | undefined;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--tag") {
       const value = args[++i];
@@ -39,6 +40,13 @@ export function runNote(args: string[]): number {
         return 2;
       }
       link = value;
+    } else if (args[i] === "--sev") {
+      const value = args[++i];
+      if (value !== "1" && value !== "2" && value !== "3") {
+        process.stderr.write("sev must be 1, 2 or 3\n");
+        return 2;
+      }
+      sev = Number(value);
     } else if (args[i] === "--at") {
       atTime = parseAtTime(args[++i]);
       if (atTime === null) {
@@ -77,7 +85,7 @@ export function runNote(args: string[]): number {
   }
   let index = shift.notes.length;
   while (index > 0 && Date.parse(shift.notes[index - 1].at) > Date.parse(noteAt)) index--;
-  shift.notes.splice(index, 0, { at: noteAt, text, tags, ...(link !== undefined && { link }) });
+  shift.notes.splice(index, 0, { at: noteAt, text, tags, ...(link !== undefined && { link }), ...(sev !== undefined && { sev }) });
   saveShift(shift);
   process.stdout.write(`noted (${shift.notes.length})\n`);
   return 0;
