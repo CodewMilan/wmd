@@ -12,7 +12,16 @@ function describe(incident: Incident, n: number): string {
   return `#${n} closed ${span} (${formatDuration(ms)}) · ${incident.title}\n`;
 }
 
-export function runIncidents(_args: string[] = []): number {
+function runAllIncidents(): number {
+  const lines = listShifts().flatMap((shift) =>
+    (shift.incidents ?? []).map((i, idx) => `${shift.id}  ${describe(i, idx + 1)}`),
+  );
+  process.stdout.write(lines.length === 0 ? "no incidents\n" : lines.join(""));
+  return 0;
+}
+
+export function runIncidents(args: string[] = []): number {
+  if (args.includes("--all")) return runAllIncidents();
   const latest = listShifts().at(-1);
   if (!latest) {
     process.stderr.write("no shifts yet\n");
