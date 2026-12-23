@@ -1,6 +1,7 @@
 import { runArchive } from "./archive.ts";
 import { runArchived } from "./archived.ts";
 import { runAverage } from "./average.ts";
+import { runBusiest } from "./busiest.ts";
 import { runConfig } from "./config.ts";
 import { runDoctor } from "./doctor.ts";
 import { runDump } from "./dump.ts";
@@ -72,6 +73,7 @@ const commands: Record<string, (args: string[]) => number> = {
   "rename-tag": runRenameTag,
   timeline: runTimeline,
   gaps: runGaps,
+  busiest: runBusiest,
   config: runConfig,
   whoami: runWhoami,
   weekly: runWeekly,
