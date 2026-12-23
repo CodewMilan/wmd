@@ -1,4 +1,4 @@
-import { clock } from "./format.ts";
+import { clock, plural } from "./format.ts";
 import { listShifts } from "./store.ts";
 
 export function runLinks(args: string[] = []): number {
@@ -7,6 +7,10 @@ export function runLinks(args: string[] = []): number {
       .filter((n) => n.link !== undefined)
       .map((n) => ({ shift: shift.id, at: n.at, url: n.link, text: n.text })),
   );
+  if (args.includes("--count")) {
+    process.stdout.write(`${plural(links.length, "link")}\n`);
+    return 0;
+  }
   if (args.includes("--json")) {
     process.stdout.write(`${JSON.stringify(links)}\n`);
     return 0;
