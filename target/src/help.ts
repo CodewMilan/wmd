@@ -62,6 +62,10 @@ const LINES = [
   "nightkit mttr        show mean time to resolve incidents",
   "nightkit urgent      list urgent notes",
   "nightkit summary     summarize shifts",
+  "nightkit count       count notes in the open shift (--all for every shift)",
+  "nightkit first       show the first note of the latest shift",
+  "nightkit last        show the last note of the latest shift",
+  "nightkit longest     show the longest note across shifts",
   "nightkit help        show this usage",
 ];
 
