@@ -13,6 +13,7 @@ export interface Shift {
   startedAt: string;
   endedAt: string | null;
   notes: Note[];
+  owner?: string;
 }
 
 export function homeDir(): string {
