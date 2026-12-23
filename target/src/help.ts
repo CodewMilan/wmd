@@ -43,6 +43,14 @@ const LINES = [
   "nightkit busiest     show the busiest shift",
   "nightkit idle        show idle time between shifts",
   "nightkit now         show the current time and open shift",
+  "nightkit checklist   manage the open shift's checklist",
+  "nightkit links       list links in notes",
+  "nightkit today       show today's shifts",
+  "nightkit compare     compare two shifts",
+  "nightkit merge       merge one shift into another",
+  "nightkit mttr        show mean time to resolve incidents",
+  "nightkit urgent      list urgent notes",
+  "nightkit summary     summarize shifts",
   "nightkit help        show this usage",
 ];
 
