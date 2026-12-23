@@ -12,12 +12,12 @@ function describe(incident: Incident, n: number): string {
   return `#${n} closed ${span} (${formatDuration(ms)}) · ${incident.title}\n`;
 }
 
-function runAllIncidents(openOnly: boolean): number {
-  const label = openOnly ? "no open incidents\n" : "no incidents\n";
+function runAllIncidents(mode: "all" | "open" | "closed"): number {
+  const label = mode === "all" ? "no incidents\n" : `no ${mode} incidents\n`;
   const lines = listShifts().flatMap((shift) =>
     (shift.incidents ?? [])
       .map((i, idx) => ({ i, n: idx + 1 }))
-      .filter(({ i }) => !openOnly || i.closedAt === null)
+      .filter(({ i }) => mode === "all" || (i.closedAt === null) === (mode === "open"))
       .map(({ i, n }) => `${shift.id}  ${describe(i, n)}`),
   );
   process.stdout.write(lines.length === 0 ? label : lines.join(""));
@@ -25,8 +25,9 @@ function runAllIncidents(openOnly: boolean): number {
 }
 
 export function runIncidents(args: string[] = []): number {
-  if (args.includes("--all")) return runAllIncidents(false);
-  if (args.includes("--open")) return runAllIncidents(true);
+  if (args.includes("--all")) return runAllIncidents("all");
+  if (args.includes("--open")) return runAllIncidents("open");
+  if (args.includes("--closed")) return runAllIncidents("closed");
   const latest = listShifts().at(-1);
   if (!latest) {
     process.stderr.write("no shifts yet\n");
