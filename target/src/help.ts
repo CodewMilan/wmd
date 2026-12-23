@@ -50,7 +50,7 @@ const LINES = [
   "nightkit incident    record an incident on the open shift",
   "nightkit incidents   list incidents",
   "nightkit average     show the average shift length",
-  "nightkit busiest     show the busiest shift",
+  "nightkit busiest     show the busiest shift (--top N for the N busiest hours)",
   "nightkit idle        show idle time between shifts",
   "nightkit quiet       list quiet stretches in the latest shift (--min N)",
   "nightkit now         show the current time and open shift",
