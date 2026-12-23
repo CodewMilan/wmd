@@ -21,6 +21,10 @@ export function runStats(args: string[] = []): number {
     // shifts are ordered oldest first, so a strict comparison keeps the older one on a tie
     if (longest === null || ms > longest.ms) longest = { id: shift.id, ms };
   }
+  if (args.includes("--open")) {
+    process.stdout.write(`open: ${open}\n`);
+    return 0;
+  }
   if (args.includes("--json")) {
     const json = {
       shifts: shifts.length,
