@@ -34,6 +34,14 @@ const LINES = [
   "nightkit config      show or change settings",
   "nightkit whoami      show the current owner",
   "nightkit version     print the version",
+  "nightkit handoff     hand the open shift over",
+  "nightkit handoffs    list handoffs",
+  "nightkit incident    record an incident on the open shift",
+  "nightkit incidents   list incidents",
+  "nightkit average     show the average shift length",
+  "nightkit busiest     show the busiest shift",
+  "nightkit idle        show idle time between shifts",
+  "nightkit now         show the current time and open shift",
   "nightkit help        show this usage",
 ];
 
