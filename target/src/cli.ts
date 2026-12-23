@@ -15,6 +15,7 @@ import { runStatus } from "./status.ts";
 import { runTags } from "./tags.ts";
 import { runUndo } from "./undo.ts";
 import { runVersion } from "./version.ts";
+import { runWhoami } from "./whoami.ts";
 
 const args = process.argv.slice(2);
 
@@ -33,6 +34,7 @@ const commands: Record<string, (args: string[]) => number> = {
   search: runSearch,
   tags: runTags,
   config: runConfig,
+  whoami: runWhoami,
   help: runHelp,
   "--help": runHelp,
   version: runVersion,

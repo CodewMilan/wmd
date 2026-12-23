@@ -9,7 +9,7 @@ function configPath(): string {
   return join(homeDir(), "config.json");
 }
 
-function loadConfig(): Record<string, string> {
+export function loadConfig(): Record<string, string> {
   const path = configPath();
   if (!existsSync(path)) return {};
   return JSON.parse(readFileSync(path, "utf8")) as Record<string, string>;
