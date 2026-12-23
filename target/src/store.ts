@@ -42,10 +42,16 @@ export function loadShift(id: string): Shift | null {
 export function listShifts(): Shift[] {
   const dir = shiftsDir();
   if (!existsSync(dir)) return [];
-  return readdirSync(dir)
-    .filter((name) => name.endsWith(".json"))
-    .map((name) => JSON.parse(readFileSync(join(dir, name), "utf8")) as Shift)
-    .sort((a, b) => (a.startedAt < b.startedAt ? -1 : a.startedAt > b.startedAt ? 1 : 0));
+  const shifts: Shift[] = [];
+  for (const name of readdirSync(dir)) {
+    if (!name.endsWith(".json")) continue;
+    try {
+      shifts.push(JSON.parse(readFileSync(join(dir, name), "utf8")) as Shift);
+    } catch {
+      process.stderr.write(`skipped corrupt shift file: ${name}\n`);
+    }
+  }
+  return shifts.sort((a, b) => (a.startedAt < b.startedAt ? -1 : a.startedAt > b.startedAt ? 1 : 0));
 }
 
 export function openShift(): Shift | null {
