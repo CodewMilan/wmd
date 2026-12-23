@@ -5,6 +5,7 @@ import { runBackup } from "./backup.ts";
 import { runBackups } from "./backups.ts";
 import { runBusiest } from "./busiest.ts";
 import { runHeatmap } from "./heatmap.ts";
+import { runHours } from "./hours.ts";
 import { runChecklist } from "./checklist.ts";
 import { runCompare } from "./compare.ts";
 import { runConfig } from "./config.ts";
@@ -125,6 +126,7 @@ const commands: Record<string, (args: string[]) => number> = {
   quiet: runQuiet,
   busiest: runBusiest,
   heatmap: runHeatmap,
+  hours: runHours,
   checklist: runChecklist,
   compare: runCompare,
   config: runConfig,
