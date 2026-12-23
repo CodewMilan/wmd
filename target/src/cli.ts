@@ -1,3 +1,4 @@
+import { runArchive } from "./archive.ts";
 import { runConfig } from "./config.ts";
 import { runDump } from "./dump.ts";
 import { runEdit } from "./edit.ts";
@@ -43,6 +44,7 @@ const commands: Record<string, (args: string[]) => number> = {
   dump: runDump,
   import: runImport,
   prune: runPrune,
+  archive: runArchive,
   search: runSearch,
   tags: runTags,
   timeline: runTimeline,
