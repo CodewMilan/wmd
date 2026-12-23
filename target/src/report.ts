@@ -1,4 +1,5 @@
 import { clock, formatDuration, plural } from "./format.ts";
+import { readIdFlag } from "./id-flag.ts";
 import { listShifts, nowIso, type Incident, type Shift } from "./store.ts";
 import { readTagFlag } from "./tag-flag.ts";
 
@@ -6,16 +7,9 @@ export function runReport(args: string[] = []): number {
   const parsedTag = readTagFlag(args);
   if (parsedTag === null) return 2;
   const tagFilter = parsedTag.tag;
-  let wantedId: string | undefined;
-  const idIndex = args.indexOf("--id");
-  if (idIndex !== -1) {
-    const value = args[idIndex + 1];
-    if (value === undefined || value.trim() === "" || value.startsWith("--")) {
-      process.stderr.write("id value required\n");
-      return 2;
-    }
-    wantedId = value.trim();
-  }
+  const parsedId = readIdFlag(args);
+  if (parsedId === null) return 2;
+  const wantedId = parsedId.id;
   const shifts = listShifts();
   const json = args.includes("--json");
   if (args.includes("--all")) {
