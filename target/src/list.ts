@@ -22,28 +22,38 @@ export function runList(args: string[] = []): number {
     limit = Number(raw);
   }
 
+  const json = args.includes("--json");
+  const empty = (message: string): number => {
+    process.stdout.write(json ? "[]\n" : `${message}\n`);
+    return 0;
+  };
+
   let shifts = listShifts();
   if (openOnly) {
     shifts = shifts.filter((s) => s.endedAt === null);
-    if (shifts.length === 0) {
-      process.stdout.write("no open shift\n");
-      return 0;
-    }
+    if (shifts.length === 0) return empty("no open shift");
   } else if (shifts.length === 0) {
-    process.stdout.write("no shifts yet\n");
-    return 0;
+    return empty("no shifts yet");
   }
   if (tagFilter !== undefined) {
     shifts = shifts.filter((s) =>
       s.notes.some((note) => (note.tags ?? []).some((tag) => tag.toLowerCase() === tagFilter)),
     );
-    if (shifts.length === 0) {
-      process.stdout.write("no shifts match\n");
-      return 0;
-    }
+    if (shifts.length === 0) return empty("no shifts match");
   }
   if (limit !== null) {
     shifts = shifts.slice(-limit);
+  }
+  if (json) {
+    const summaries = shifts.map((s) => ({
+      id: s.id,
+      startedAt: s.startedAt,
+      endedAt: s.endedAt,
+      notes: s.notes.length,
+      open: s.endedAt === null,
+    }));
+    process.stdout.write(`${JSON.stringify(summaries)}\n`);
+    return 0;
   }
   const lines = shifts.map(
     (s) => `${s.id}  ${plural(s.notes.length, "note")}  ${s.endedAt === null ? "open" : "ended"}\n`,
