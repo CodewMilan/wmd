@@ -15,6 +15,11 @@ export interface Incident {
   closedAt: string | null;
 }
 
+export interface ChecklistItem {
+  text: string;
+  done: boolean;
+}
+
 export interface Shift {
   id: string;
   startedAt: string;
@@ -23,6 +28,7 @@ export interface Shift {
   owner?: string;
   handoffTo?: string;
   incidents?: Incident[];
+  checklist?: ChecklistItem[];
 }
 
 export function homeDir(): string {
