@@ -7,6 +7,7 @@ import { runList } from "./list.ts";
 import { runNote } from "./note.ts";
 import { runPrune } from "./prune.ts";
 import { runReport } from "./report.ts";
+import { runSearch } from "./search.ts";
 import { runStart } from "./start.ts";
 import { runStats } from "./stats.ts";
 import { runStatus } from "./status.ts";
@@ -27,6 +28,7 @@ const commands: Record<string, (args: string[]) => number> = {
   stats: runStats,
   export: runExport,
   prune: runPrune,
+  search: runSearch,
   help: runHelp,
   "--help": runHelp,
   version: runVersion,
