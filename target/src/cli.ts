@@ -1,6 +1,18 @@
 import { greet } from "./greet.ts";
+import { runStart } from "./start.ts";
 
 const args = process.argv.slice(2);
+
+const commands: Record<string, () => number> = {
+  start: runStart,
+};
+
+const command =
+  args[0] !== undefined && Object.hasOwn(commands, args[0]) ? commands[args[0]] : undefined;
+if (command) {
+  process.exit(command());
+}
+
 const json = args.includes("--json");
 const name = args.find((arg) => !arg.startsWith("--")) ?? "night";
 
