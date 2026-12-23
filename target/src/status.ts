@@ -1,4 +1,4 @@
-import { formatDuration, plural } from "./format.ts";
+import { clock, formatDuration, plural } from "./format.ts";
 import { nowIso, openShift } from "./store.ts";
 
 export function runStatus(args: string[] = []): number {
@@ -26,5 +26,8 @@ export function runStatus(args: string[] = []): number {
   process.stdout.write(
     `shift ${shift.id} · open · ${plural(shift.notes.length, "note")} · ${formatDuration(elapsed)}${by}\n`,
   );
+  if (args.includes("--notes")) {
+    process.stdout.write(shift.notes.map((n) => `${clock(n.at)}  ${n.text}\n`).join(""));
+  }
   return 0;
 }
