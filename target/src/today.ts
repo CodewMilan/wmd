@@ -21,6 +21,7 @@ export function runToday(args: string[] = []): number {
     process.stdout.write(`${JSON.stringify(notes)}\n`);
     return 0;
   }
-  process.stdout.write(notes.length === 0 ? "no notes today\n" : notes.map((n) => `${clock(n.at)}  ${n.text}\n`).join(""));
+  const shown = args.includes("--last") ? notes.slice(-1) : notes;
+  process.stdout.write(shown.length === 0 ? "no notes today\n" : shown.map((n) => `${clock(n.at)}  ${n.text}\n`).join(""));
   return 0;
 }
