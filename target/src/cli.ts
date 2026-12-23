@@ -19,6 +19,7 @@ import { runStatus } from "./status.ts";
 import { runTags } from "./tags.ts";
 import { runTimeline } from "./timeline.ts";
 import { runUndo } from "./undo.ts";
+import { runUnpin } from "./unpin.ts";
 import { runVersion } from "./version.ts";
 import { runWhoami } from "./whoami.ts";
 
@@ -34,6 +35,7 @@ const commands: Record<string, (args: string[]) => number> = {
   undo: runUndo,
   edit: runEdit,
   pin: runPin,
+  unpin: runUnpin,
   stats: runStats,
   export: runExport,
   dump: runDump,
