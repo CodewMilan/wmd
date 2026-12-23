@@ -14,6 +14,7 @@ import { runDaily } from "./daily.ts";
 import { runDoctor } from "./doctor.ts";
 import { runDedupe } from "./dedupe.ts";
 import { runDump } from "./dump.ts";
+import { runEcho } from "./echo.ts";
 import { runEdit } from "./edit.ts";
 import { runMove } from "./move.ts";
 import { runEnd } from "./end.ts";
@@ -89,6 +90,7 @@ const commands: Record<string, (args: string[]) => number> = {
   edit: runEdit,
   move: runMove,
   ping: runPing,
+  echo: runEcho,
   pin: runPin,
   pins: runPins,
   unpin: runUnpin,
