@@ -2,7 +2,7 @@ import { atTimeToday, parseAtTime } from "./at-time.ts";
 import { formatDuration, plural } from "./format.ts";
 import { nowIso, openShift, saveShift } from "./store.ts";
 
-export function runEnd(args: string[] = []): number {
+export function runEnd(args: string[] = [], handoffTo?: string): number {
   const shift = openShift();
   if (!shift) {
     process.stderr.write("no open shift\n");
@@ -32,10 +32,12 @@ export function runEnd(args: string[] = []): number {
     }
   }
   shift.endedAt = endedAt;
+  if (handoffTo !== undefined) shift.handoffTo = handoffTo;
   saveShift(shift);
   const elapsed = Date.parse(endedAt) - Date.parse(shift.startedAt);
+  const handoff = handoffTo === undefined ? "" : ` · handed to ${handoffTo}`;
   process.stdout.write(
-    `ended ${shift.id} · ${plural(shift.notes.length, "note")} · ${formatDuration(elapsed)}\n`,
+    `ended ${shift.id} · ${plural(shift.notes.length, "note")} · ${formatDuration(elapsed)}${handoff}\n`,
   );
   return 0;
 }

@@ -8,6 +8,7 @@ import { runEnd } from "./end.ts";
 import { runExport } from "./export.ts";
 import { runGaps } from "./gaps.ts";
 import { greet } from "./greet.ts";
+import { runHandoff } from "./handoff.ts";
 import { runHelp } from "./help.ts";
 import { runImport } from "./import.ts";
 import { runList } from "./list.ts";
@@ -38,6 +39,7 @@ const commands: Record<string, (args: string[]) => number> = {
   note: runNote,
   status: runStatus,
   end: runEnd,
+  handoff: runHandoff,
   reopen: runReopen,
   report: runReport,
   list: runList,
