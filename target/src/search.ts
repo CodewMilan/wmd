@@ -9,7 +9,8 @@ import { readTagFlag } from "./tag-flag.ts";
 export function runSearch(args: string[] = []): number {
   const json = args.includes("--json");
   const count = args.includes("--count");
-  const withLimit = args.filter((arg) => arg !== "--json" && arg !== "--count");
+  const first = args.includes("--first");
+  const withLimit = args.filter((arg) => arg !== "--json" && arg !== "--count" && arg !== "--first");
   const limit = readLimitFlag(withLimit);
   if (limit === null) return 2;
   const limitAt = withLimit.indexOf("--limit");
@@ -62,6 +63,7 @@ export function runSearch(args: string[] = []): number {
     }
   }
   if (limit !== undefined) matches = matches.slice(0, limit);
+  if (first) matches = matches.slice(0, 1);
   if (count) {
     process.stdout.write(`matches: ${matches.length}\n`);
     return 0;
