@@ -34,6 +34,11 @@ export function runIncidents(args: string[] = []): number {
     return 1;
   }
   const incidents = latest.incidents ?? [];
+  if (args.includes("--count")) {
+    const open = incidents.filter((i) => i.closedAt === null).length;
+    process.stdout.write(`${open} open, ${incidents.length - open} closed\n`);
+    return 0;
+  }
   if (args.includes("--json")) {
     process.stdout.write(`${JSON.stringify(incidents)}\n`);
     return 0;
