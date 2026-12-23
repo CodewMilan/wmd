@@ -19,6 +19,7 @@ import { runIncident } from "./incident.ts";
 import { runIncidents } from "./incidents.ts";
 import { runList } from "./list.ts";
 import { runNote } from "./note.ts";
+import { runNow } from "./now.ts";
 import { runPin } from "./pin.ts";
 import { runPins } from "./pins.ts";
 import { runPrune } from "./prune.ts";
@@ -45,6 +46,7 @@ const args = process.argv.slice(2);
 const commands: Record<string, (args: string[]) => number> = {
   start: runStart,
   note: runNote,
+  now: runNow,
   status: runStatus,
   end: runEnd,
   handoff: runHandoff,
