@@ -45,6 +45,21 @@ function ackIncident(arg: string | undefined): number {
   return 0;
 }
 
+function reopenIncident(arg: string | undefined): number {
+  const target = resolveNumbered(arg, "incident", (shift) => shift.incidents?.length ?? 0);
+  if ("code" in target) return target.code;
+  const { shift, n } = target;
+  const incident = shift.incidents![n - 1];
+  if (incident.closedAt === null) {
+    process.stderr.write(`incident ${n} is open\n`);
+    return 1;
+  }
+  incident.closedAt = null;
+  saveShift(shift);
+  process.stdout.write(`incident ${n} reopened\n`);
+  return 0;
+}
+
 /** Join title words; report and return null when the title is empty. */
 function requireTitle(words: string[]): string | null {
   const title = words.join(" ");
@@ -69,6 +84,7 @@ export function runIncident(args: string[]): number {
   if (args[0] === "close") return closeIncident(args[1]);
   if (args[0] === "rename") return renameIncident(args.slice(1));
   if (args[0] === "ack") return ackIncident(args[1]);
+  if (args[0] === "reopen") return reopenIncident(args[1]);
   if (args[0] !== "open") {
     process.stderr.write(USAGE);
     return 2;
