@@ -31,11 +31,15 @@ function removeItem(arg: string | undefined): number {
   return 0;
 }
 
-function listItems(json: boolean): number {
+function listItems(mode: "text" | "json" | "count"): number {
   const latest = listShifts().at(-1);
   if (latest === undefined) return fail("no shifts yet\n", 1);
   const items = latest.checklist ?? [];
-  if (json) {
+  if (mode === "count") {
+    process.stdout.write(`${items.filter((item) => item.done).length}/${items.length} done\n`);
+    return 0;
+  }
+  if (mode === "json") {
     process.stdout.write(`${JSON.stringify(items)}\n`);
     return 0;
   }
@@ -55,8 +59,9 @@ function clearDone(): number {
 }
 
 export function runChecklist(args: string[]): number {
-  if (args.length === 0) return listItems(false);
-  if (args.length === 1 && args[0] === "--json") return listItems(true);
+  if (args.length === 0) return listItems("text");
+  if (args.length === 1 && args[0] === "--json") return listItems("json");
+  if (args.length === 1 && args[0] === "--count") return listItems("count");
   if (args[0] === "done") return setDone(args[1], true);
   if (args[0] === "undone") return setDone(args[1], false);
   if (args[0] === "remove") return removeItem(args[1]);
