@@ -2,7 +2,7 @@ import { formatDuration, plural } from "./format.ts";
 import { listShifts, nowIso } from "./store.ts";
 
 // Rolls shifts up by the label of their start time and prints one line per label, oldest first.
-export function runRollup(labelFor: (startedAt: string) => string, json = false, key = "day"): number {
+export function runRollup(labelFor: (startedAt: string) => string, json = false, key = "day", last?: number): number {
   const shifts = listShifts();
   if (shifts.length === 0) {
     process.stdout.write(json ? "[]\n" : "no shifts yet\n");
@@ -20,8 +20,9 @@ export function runRollup(labelFor: (startedAt: string) => string, json = false,
     groups.set(label, group);
   }
   // shifts are ordered oldest first and labels sort chronologically, so insertion order is oldest first
+  const entries = last === undefined ? [...groups] : [...groups].slice(-last);
   if (json) {
-    const rows = [...groups].map(([label, g]) => ({
+    const rows = entries.map(([label, g]) => ({
       [key]: label,
       shifts: g.shifts,
       notes: g.notes,
@@ -31,7 +32,7 @@ export function runRollup(labelFor: (startedAt: string) => string, json = false,
     return 0;
   }
   let out = "";
-  for (const [label, g] of groups) {
+  for (const [label, g] of entries) {
     out += `${label}  ${plural(g.shifts, "shift")}  ${plural(g.notes, "note")}  ${formatDuration(g.ms)}\n`;
   }
   process.stdout.write(out);
