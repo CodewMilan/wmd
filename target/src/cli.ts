@@ -30,6 +30,7 @@ import { runMerge } from "./merge.ts";
 import { runMttr } from "./mttr.ts";
 import { runNote } from "./note.ts";
 import { runNow } from "./now.ts";
+import { runOverlaps } from "./overlaps.ts";
 import { runPin } from "./pin.ts";
 import { runPins } from "./pins.ts";
 import { runPrune } from "./prune.ts";
@@ -106,6 +107,7 @@ const commands: Record<string, (args: string[]) => number> = {
   tail: runTail,
   today: runToday,
   gaps: runGaps,
+  overlaps: runOverlaps,
   idle: runIdle,
   busiest: runBusiest,
   heatmap: runHeatmap,
