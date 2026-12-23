@@ -24,6 +24,7 @@ const LINES = [
   "nightkit untag       remove a tag from a note",
   "nightkit tags        list tags with counts",
   "nightkit mentions    list @mentions in notes",
+  "nightkit words       list the most used words in notes",
   "nightkit rename-tag  rename a tag across notes",
   "nightkit archive     archive a shift",
   "nightkit archived    list archived shifts",

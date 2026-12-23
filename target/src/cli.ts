@@ -57,6 +57,7 @@ import { runUrgent } from "./urgent.ts";
 import { runVersion } from "./version.ts";
 import { runWeekly } from "./weekly.ts";
 import { runWhoami } from "./whoami.ts";
+import { runWords } from "./words.ts";
 
 const args = process.argv.slice(2);
 
@@ -115,6 +116,7 @@ const commands: Record<string, (args: string[]) => number> = {
   compare: runCompare,
   config: runConfig,
   whoami: runWhoami,
+  words: runWords,
   daily: runDaily,
   weekly: runWeekly,
   help: runHelp,
