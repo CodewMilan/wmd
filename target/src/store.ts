@@ -1,0 +1,53 @@
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
+export interface Note {
+  at: string;
+  text: string;
+  tags: string[];
+}
+
+export interface Shift {
+  id: string;
+  startedAt: string;
+  endedAt: string | null;
+  notes: Note[];
+}
+
+export function homeDir(): string {
+  return process.env.NIGHTKIT_HOME || join(homedir(), ".nightkit");
+}
+
+export function nowIso(): string {
+  return process.env.NIGHTKIT_NOW || new Date().toISOString();
+}
+
+function shiftsDir(): string {
+  return join(homeDir(), "shifts");
+}
+
+export function saveShift(shift: Shift): void {
+  const dir = shiftsDir();
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, `${shift.id}.json`), `${JSON.stringify(shift, null, 2)}\n`);
+}
+
+export function loadShift(id: string): Shift | null {
+  const path = join(shiftsDir(), `${id}.json`);
+  if (!existsSync(path)) return null;
+  return JSON.parse(readFileSync(path, "utf8")) as Shift;
+}
+
+export function listShifts(): Shift[] {
+  const dir = shiftsDir();
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".json"))
+    .map((name) => JSON.parse(readFileSync(join(dir, name), "utf8")) as Shift)
+    .sort((a, b) => (a.startedAt < b.startedAt ? -1 : a.startedAt > b.startedAt ? 1 : 0));
+}
+
+export function openShift(): Shift | null {
+  return listShifts().find((s) => s.endedAt === null) ?? null;
+}
