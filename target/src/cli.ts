@@ -11,6 +11,7 @@ import { runSearch } from "./search.ts";
 import { runStart } from "./start.ts";
 import { runStats } from "./stats.ts";
 import { runStatus } from "./status.ts";
+import { runTags } from "./tags.ts";
 import { runUndo } from "./undo.ts";
 import { runVersion } from "./version.ts";
 
@@ -29,6 +30,7 @@ const commands: Record<string, (args: string[]) => number> = {
   export: runExport,
   prune: runPrune,
   search: runSearch,
+  tags: runTags,
   help: runHelp,
   "--help": runHelp,
   version: runVersion,
