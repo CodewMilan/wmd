@@ -1,3 +1,4 @@
+import { plural } from "./format.ts";
 import { listShifts } from "./store.ts";
 import { readToFlag } from "./to-flag.ts";
 
@@ -8,6 +9,10 @@ export function runHandoffs(args: string[] = []): number {
     .filter((s) => s.handoffTo !== undefined)
     .filter((s) => flag.to === undefined || s.handoffTo?.toLowerCase() === flag.to);
   const handoffs = args.includes("--last") ? matching.slice(-1) : matching;
+  if (args.includes("--count")) {
+    process.stdout.write(`${plural(handoffs.length, "handoff")}\n`);
+    return 0;
+  }
   if (args.includes("--json")) {
     process.stdout.write(`${JSON.stringify(handoffs.map((s) => ({ id: s.id, to: s.handoffTo })))}\n`);
     return 0;
