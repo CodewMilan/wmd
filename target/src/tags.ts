@@ -1,10 +1,13 @@
 import { readIdFlag } from "./id-flag.ts";
 import { readLimitFlag } from "./limit-flag.ts";
+import { readPositiveIntFlag } from "./positive-int.ts";
 import { listShifts } from "./store.ts";
 
 export function runTags(args: string[] = []): number {
   const limit = readLimitFlag(args);
   if (limit === null) return 2;
+  const min = readPositiveIntFlag(args, "--min", "min");
+  if (min === null) return 2;
   const parsedShift = readIdFlag(args, "--shift");
   if (parsedShift === null) return 2;
   let shifts = listShifts();
@@ -22,6 +25,7 @@ export function runTags(args: string[] = []): number {
     }
   }
   const rows = [...counts.entries()]
+    .filter(([, count]) => count >= (min ?? 1))
     .sort((a, b) => (b[1] !== a[1] ? b[1] - a[1] : a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
     .slice(0, limit);
   if (args.includes("--json")) {
