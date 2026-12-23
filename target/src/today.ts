@@ -1,4 +1,4 @@
-import { clock } from "./format.ts";
+import { clock, plural } from "./format.ts";
 import { listShifts, nowIso } from "./store.ts";
 
 export function runToday(args: string[] = []): number {
@@ -7,6 +7,10 @@ export function runToday(args: string[] = []): number {
     .flatMap((shift) => shift.notes.map((note) => ({ shift: shift.id, at: note.at, text: note.text })))
     .filter((note) => new Date(note.at).toISOString().slice(0, 10) === day)
     .sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+  if (args.includes("--count")) {
+    process.stdout.write(`${plural(notes.length, "note")} today\n`);
+    return 0;
+  }
   if (args.includes("--json")) {
     process.stdout.write(`${JSON.stringify(notes)}\n`);
     return 0;
