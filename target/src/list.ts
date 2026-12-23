@@ -69,6 +69,8 @@ export function runList(args: string[] = []): number {
     shifts = shifts.filter((s) => days.every((d) => s.startedAt.slice(0, 10) === d));
     if (shifts.length === 0) return empty("no shifts match");
   }
+  if (args.includes("--first")) shifts = shifts.slice(0, 1);
+  else if (args.includes("--last")) shifts = shifts.slice(-1);
   if (limit !== null) {
     shifts = shifts.slice(-limit);
   }
