@@ -4,9 +4,10 @@ import { readToFlag } from "./to-flag.ts";
 export function runHandoffs(args: string[] = []): number {
   const flag = readToFlag(args);
   if (flag === null) return 2;
-  const handoffs = listShifts()
+  const matching = listShifts()
     .filter((s) => s.handoffTo !== undefined)
     .filter((s) => flag.to === undefined || s.handoffTo?.toLowerCase() === flag.to);
+  const handoffs = args.includes("--last") ? matching.slice(-1) : matching;
   if (args.includes("--json")) {
     process.stdout.write(`${JSON.stringify(handoffs.map((s) => ({ id: s.id, to: s.handoffTo })))}\n`);
     return 0;
