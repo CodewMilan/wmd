@@ -1,5 +1,6 @@
 import { plural } from "./format.ts";
 import { listShifts } from "./store.ts";
+import { readTagFlag } from "./tag-flag.ts";
 
 function fail(message: string): number {
   process.stderr.write(`${message}\n`);
@@ -7,6 +8,9 @@ function fail(message: string): number {
 }
 
 export function runList(args: string[] = []): number {
+  const parsedTag = readTagFlag(args);
+  if (parsedTag === null) return 2;
+  const tagFilter = parsedTag.tag;
   const openOnly = args.includes("--open");
   let limit: number | null = null;
   const limitIndex = args.indexOf("--limit");
@@ -28,6 +32,15 @@ export function runList(args: string[] = []): number {
   } else if (shifts.length === 0) {
     process.stdout.write("no shifts yet\n");
     return 0;
+  }
+  if (tagFilter !== undefined) {
+    shifts = shifts.filter((s) =>
+      s.notes.some((note) => (note.tags ?? []).some((tag) => tag.toLowerCase() === tagFilter)),
+    );
+    if (shifts.length === 0) {
+      process.stdout.write("no shifts match\n");
+      return 0;
+    }
   }
   if (limit !== null) {
     shifts = shifts.slice(-limit);
