@@ -34,6 +34,7 @@ const LINES = [
   "nightkit move        move a note to another shift",
   "nightkit dedupe      remove repeated notes",
   "nightkit heatmap     show note activity by hour",
+  "nightkit hours       count notes per UTC hour",
   "nightkit overlaps    list shifts that overlap in time",
   "nightkit export      export shifts",
   "nightkit dump        dump all data as JSON",
