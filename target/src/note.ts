@@ -1,3 +1,4 @@
+import { atTimeToday, parseAtTime } from "./at-time.ts";
 import { nowIso, openShift, saveShift } from "./store.ts";
 
 const MAX_NOTE_LENGTH = 280;
@@ -21,12 +22,11 @@ export function runNote(args: string[]): number {
       const tag = value.trim().toLowerCase();
       if (!tags.includes(tag)) tags.push(tag);
     } else if (args[i] === "--at") {
-      const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(args[++i] ?? "");
-      if (!match) {
+      atTime = parseAtTime(args[++i]);
+      if (atTime === null) {
         process.stderr.write("invalid --at value\n");
         return 2;
       }
-      atTime = match[0];
     } else {
       words.push(args[i]);
     }
@@ -43,7 +43,7 @@ export function runNote(args: string[]): number {
   const now = nowIso();
   let noteAt = now;
   if (atTime !== null) {
-    noteAt = `${now.slice(0, 10)}T${atTime}:00.000Z`;
+    noteAt = atTimeToday(now, atTime);
     if (Date.parse(noteAt) < Date.parse(shift.startedAt)) {
       process.stderr.write("note time before shift start\n");
       return 2;
