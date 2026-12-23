@@ -9,6 +9,7 @@ import { runStart } from "./start.ts";
 import { runStats } from "./stats.ts";
 import { runStatus } from "./status.ts";
 import { runUndo } from "./undo.ts";
+import { runVersion } from "./version.ts";
 
 const args = process.argv.slice(2);
 
@@ -24,6 +25,8 @@ const commands: Record<string, (args: string[]) => number> = {
   export: runExport,
   help: runHelp,
   "--help": runHelp,
+  version: runVersion,
+  "--version": runVersion,
 };
 
 const command =
