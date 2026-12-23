@@ -5,6 +5,14 @@ export function runStatus(args: string[] = []): number {
   const json = args.includes("--json");
   const short = !json && args.includes("--short");
   const shift = openShift();
+  if (args.includes("--id")) {
+    if (!shift) {
+      process.stderr.write("no open shift\n");
+      return 1;
+    }
+    process.stdout.write(`${shift.id}\n`);
+    return 0;
+  }
   if (!shift) {
     const text = json ? JSON.stringify({ open: false }) : short ? "closed" : "no open shift";
     process.stdout.write(`${text}\n`);
