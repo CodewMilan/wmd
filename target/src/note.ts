@@ -1,4 +1,5 @@
 import { atTimeToday, noteTimeError, parseAtTime } from "./at-time.ts";
+import { parsePositiveInt } from "./positive-int.ts";
 import { isValidTag } from "./tag-flag.ts";
 import { nowIso, openShift, saveShift } from "./store.ts";
 
@@ -18,6 +19,7 @@ export function runNote(args: string[]): number {
   let sev: number | undefined;
   let pinned = false;
   let quiet = false;
+  let ago: number | null = null;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--tag") {
       const value = args[++i];
@@ -59,6 +61,12 @@ export function runNote(args: string[]): number {
         process.stderr.write("invalid --at value\n");
         return 2;
       }
+    } else if (args[i] === "--ago") {
+      ago = parsePositiveInt(args[++i]);
+      if (ago === null) {
+        process.stderr.write("ago must be a positive integer\n");
+        return 2;
+      }
     } else {
       words.push(args[i]);
     }
@@ -78,8 +86,8 @@ export function runNote(args: string[]): number {
   }
   const now = nowIso();
   let noteAt = now;
-  if (atTime !== null) {
-    noteAt = atTimeToday(now, atTime);
+  if (atTime !== null || ago !== null) {
+    noteAt = ago !== null ? new Date(Date.parse(now) - ago * 60_000).toISOString() : atTimeToday(now, atTime as string);
     const timeError = noteTimeError(noteAt, shift.startedAt, now);
     if (timeError !== null) {
       process.stderr.write(`${timeError}\n`);
