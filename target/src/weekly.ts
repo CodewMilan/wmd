@@ -12,6 +12,6 @@ export function isoWeekLabel(iso: string): string {
   return `${year}-W${String(week).padStart(2, "0")}`;
 }
 
-export function runWeekly(_args: string[] = []): number {
-  return runRollup(isoWeekLabel);
+export function runWeekly(args: string[] = []): number {
+  return runRollup(isoWeekLabel, args.includes("--json"), "week");
 }
