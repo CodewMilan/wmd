@@ -22,8 +22,10 @@ export function runList(args: string[] = []): number {
   const limit = parsedLimit ?? null;
 
   const json = args.includes("--json");
+  const count = args.includes("--count");
   const empty = (message: string): number => {
-    process.stdout.write(json ? "[]\n" : `${message}\n`);
+    if (count) process.stdout.write(`${plural(0, "shift")}\n`);
+    else process.stdout.write(json ? "[]\n" : `${message}\n`);
     return 0;
   };
 
@@ -56,6 +58,10 @@ export function runList(args: string[] = []): number {
   }
   if (args.includes("--reverse")) {
     shifts = [...shifts].reverse();
+  }
+  if (count) {
+    process.stdout.write(`${plural(shifts.length, "shift")}\n`);
+    return 0;
   }
   if (json) {
     const summaries = shifts.map((s) => ({
