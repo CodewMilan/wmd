@@ -12,8 +12,25 @@ export function runReport(args: string[] = []): number {
     }
     tagFilter = value.trim().toLowerCase();
   }
+  let wantedId: string | undefined;
+  const idIndex = args.indexOf("--id");
+  if (idIndex !== -1) {
+    const value = args[idIndex + 1];
+    if (value === undefined || value.trim() === "" || value.startsWith("--")) {
+      process.stderr.write("id value required\n");
+      return 2;
+    }
+    wantedId = value.trim();
+  }
   const shifts = listShifts();
-  const shift = shifts[shifts.length - 1];
+  let shift = shifts[shifts.length - 1];
+  if (wantedId !== undefined) {
+    shift = shifts.find((s) => s.id === wantedId);
+    if (!shift) {
+      process.stderr.write(`unknown shift: ${wantedId}\n`);
+      return 1;
+    }
+  }
   if (!shift) {
     process.stderr.write("no shifts yet\n");
     return 1;
