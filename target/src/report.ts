@@ -55,7 +55,8 @@ export function runReport(args: string[] = []): number {
       ? ["- no notes"]
       : shownNotes.map((note) => {
           const tags = (note.tags ?? []).map((tag) => ` #${tag}`).join("");
-          return `- ${clock(note.at)} ${note.text}${tags}`;
+          const mark = note.pinned ? " [pinned]" : "";
+          return `- ${clock(note.at)}${mark} ${note.text}${tags}`;
         });
   const lines = [
     `# Shift ${shift.id}`,
