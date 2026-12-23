@@ -1,11 +1,22 @@
+import { readIdFlag } from "./id-flag.ts";
 import { readLimitFlag } from "./limit-flag.ts";
 import { listShifts } from "./store.ts";
 
 export function runTags(args: string[] = []): number {
   const limit = readLimitFlag(args);
   if (limit === null) return 2;
+  const parsedShift = readIdFlag(args, "--shift");
+  if (parsedShift === null) return 2;
+  let shifts = listShifts();
+  if (parsedShift.id !== undefined) {
+    shifts = shifts.filter((s) => s.id === parsedShift.id);
+    if (shifts.length === 0) {
+      process.stderr.write(`unknown shift: ${parsedShift.id}\n`);
+      return 1;
+    }
+  }
   const counts = new Map<string, number>();
-  for (const shift of listShifts()) {
+  for (const shift of shifts) {
     for (const note of shift.notes) {
       for (const tag of note.tags ?? []) counts.set(tag, (counts.get(tag) ?? 0) + 1);
     }
