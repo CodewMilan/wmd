@@ -1,17 +1,11 @@
 import { clock, formatDuration } from "./format.ts";
 import { listShifts, nowIso, type Shift } from "./store.ts";
+import { readTagFlag } from "./tag-flag.ts";
 
 export function runReport(args: string[] = []): number {
-  let tagFilter: string | undefined;
-  const tagIndex = args.indexOf("--tag");
-  if (tagIndex !== -1) {
-    const value = args[tagIndex + 1];
-    if (value === undefined || value.trim() === "") {
-      process.stderr.write("tag value required\n");
-      return 2;
-    }
-    tagFilter = value.trim().toLowerCase();
-  }
+  const parsedTag = readTagFlag(args);
+  if (parsedTag === null) return 2;
+  const tagFilter = parsedTag.tag;
   let wantedId: string | undefined;
   const idIndex = args.indexOf("--id");
   if (idIndex !== -1) {
