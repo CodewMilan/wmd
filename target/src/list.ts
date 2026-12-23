@@ -1,13 +1,8 @@
 import { plural } from "./format.ts";
-import { parsePositiveInt } from "./positive-int.ts";
+import { readLimitFlag } from "./limit-flag.ts";
 import { readOwnerFlag } from "./owner-flag.ts";
 import { listShifts } from "./store.ts";
 import { readTagFlag } from "./tag-flag.ts";
-
-function fail(message: string): number {
-  process.stderr.write(`${message}\n`);
-  return 2;
-}
 
 export function runList(args: string[] = []): number {
   const parsedTag = readTagFlag(args);
@@ -17,13 +12,9 @@ export function runList(args: string[] = []): number {
   if (parsedOwner === null) return 2;
   const ownerFilter = parsedOwner.owner;
   const openOnly = args.includes("--open");
-  let limit: number | null = null;
-  const limitIndex = args.indexOf("--limit");
-  if (limitIndex !== -1) {
-    const raw = args[limitIndex + 1];
-    limit = parsePositiveInt(raw);
-    if (limit === null) return fail("limit must be a positive integer");
-  }
+  const parsedLimit = readLimitFlag(args);
+  if (parsedLimit === null) return 2;
+  const limit = parsedLimit ?? null;
 
   const json = args.includes("--json");
   const empty = (message: string): number => {
