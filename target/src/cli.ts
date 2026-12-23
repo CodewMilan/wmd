@@ -46,6 +46,7 @@ import { runTimeline } from "./timeline.ts";
 import { runToday } from "./today.ts";
 import { runUndo } from "./undo.ts";
 import { runUnpin } from "./unpin.ts";
+import { runUrgent } from "./urgent.ts";
 import { runVersion } from "./version.ts";
 import { runWeekly } from "./weekly.ts";
 import { runWhoami } from "./whoami.ts";
@@ -72,6 +73,7 @@ const commands: Record<string, (args: string[]) => number> = {
   pin: runPin,
   pins: runPins,
   unpin: runUnpin,
+  urgent: runUrgent,
   rm: runRm,
   stats: runStats,
   average: runAverage,
