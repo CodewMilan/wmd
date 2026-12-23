@@ -15,6 +15,7 @@ import { runStart } from "./start.ts";
 import { runStats } from "./stats.ts";
 import { runStatus } from "./status.ts";
 import { runTags } from "./tags.ts";
+import { runTimeline } from "./timeline.ts";
 import { runUndo } from "./undo.ts";
 import { runVersion } from "./version.ts";
 import { runWhoami } from "./whoami.ts";
@@ -37,6 +38,7 @@ const commands: Record<string, (args: string[]) => number> = {
   prune: runPrune,
   search: runSearch,
   tags: runTags,
+  timeline: runTimeline,
   config: runConfig,
   whoami: runWhoami,
   help: runHelp,
