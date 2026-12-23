@@ -3,12 +3,18 @@ import { nowIso, openShift } from "./store.ts";
 
 export function runStatus(args: string[] = []): number {
   const json = args.includes("--json");
+  const short = !json && args.includes("--short");
   const shift = openShift();
   if (!shift) {
-    process.stdout.write(json ? `${JSON.stringify({ open: false })}\n` : "no open shift\n");
+    const text = json ? JSON.stringify({ open: false }) : short ? "closed" : "no open shift";
+    process.stdout.write(`${text}\n`);
     return 0;
   }
   const elapsed = new Date(nowIso()).getTime() - new Date(shift.startedAt).getTime();
+  if (short) {
+    process.stdout.write(`open ${formatDuration(elapsed)}\n`);
+    return 0;
+  }
   if (json) {
     const minutes = Math.floor(elapsed / 60000);
     process.stdout.write(
