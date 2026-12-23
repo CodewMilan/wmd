@@ -57,7 +57,17 @@ const LINES = [
   "nightkit help        show this usage",
 ];
 
-export function runHelp(_args: string[] = []): number {
-  process.stdout.write(`${LINES.join("\n")}\n`);
+export function runHelp(args: string[] = []): number {
+  const target = args[0];
+  if (target === undefined) {
+    process.stdout.write(`${LINES.join("\n")}\n`);
+    return 0;
+  }
+  const matches = LINES.filter((line) => line.split(/\s+/)[0] === "nightkit" && line.split(/\s+/)[1] === target);
+  if (matches.length === 0) {
+    process.stderr.write(`unknown command: ${target}\n`);
+    return 2;
+  }
+  process.stdout.write(`${matches.join("\n")}\n`);
   return 0;
 }
