@@ -1,4 +1,4 @@
-import { clock } from "./format.ts";
+import { clock, plural } from "./format.ts";
 import { selectShifts } from "./id-flag.ts";
 
 const MENTION = /(?:^|\s)@([\p{L}\p{N}_-]+)/gu;
@@ -13,7 +13,7 @@ export function runMentions(args: string[] = []): number {
   if ("code" in selected) return selected.code;
   const shiftAt = args.indexOf("--shift");
   const rest = shiftAt === -1 ? args : args.filter((_, i) => i !== shiftAt && i !== shiftAt + 1);
-  const wanted = rest.find((arg) => arg !== "--json")?.replace(/^@/, "").toLowerCase();
+  const wanted = rest.find((arg) => arg !== "--json" && arg !== "--count")?.replace(/^@/, "").toLowerCase();
   const counts = new Map<string, number>();
   const lines: string[] = [];
   for (const shift of selected.shifts) {
@@ -24,6 +24,10 @@ export function runMentions(args: string[] = []): number {
         lines.push(`${shift.id}  ${clock(note.at)}  ${note.text}\n`);
       }
     }
+  }
+  if (args.includes("--count")) {
+    process.stdout.write(`${plural(counts.size, "name")}\n`);
+    return 0;
   }
   if (wanted === undefined) {
     const rows = [...counts.entries()].sort((a, b) =>
