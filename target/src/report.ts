@@ -58,9 +58,10 @@ function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean
   const elapsed = new Date(end).getTime() - new Date(shift.startedAt).getTime();
   if (json) {
     const minutes = Math.floor(Math.max(0, elapsed) / 60_000);
-    const { id, startedAt, endedAt } = shift;
+    const { id, startedAt, endedAt, handoffTo } = shift;
     const notes = shownNotes;
-    return `${JSON.stringify({ id, startedAt, endedAt, minutes, notes })}\n`;
+    const handoff = handoffTo === undefined ? {} : { handoffTo };
+    return `${JSON.stringify({ id, startedAt, endedAt, minutes, notes, ...handoff })}\n`;
   }
   const notes =
     shownNotes.length === 0
@@ -74,6 +75,7 @@ function renderReport(shift: Shift, tagFilter: string | undefined, json: boolean
     `# Shift ${shift.id}`,
     `Started: ${shift.startedAt}`,
     `Ended: ${shift.endedAt ?? "still open"}`,
+    ...(shift.handoffTo === undefined ? [] : [`Handed to: ${shift.handoffTo}`]),
     `Duration: ${formatDuration(elapsed)}`,
     `Notes: ${shownNotes.length}`,
     "",
