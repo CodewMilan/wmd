@@ -65,7 +65,14 @@ export function loadShift(id: string): Shift | null {
 }
 
 export function listShifts(): Shift[] {
-  const dir = shiftsDir();
+  return readShifts(shiftsDir());
+}
+
+export function listArchived(): Shift[] {
+  return readShifts(join(homeDir(), "archive"));
+}
+
+function readShifts(dir: string): Shift[] {
   if (!existsSync(dir)) return [];
   const shifts: Shift[] = [];
   for (const name of readdirSync(dir)) {
