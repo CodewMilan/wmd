@@ -1,6 +1,7 @@
 import { atTimeToday, parseAtTime } from "./at-time.ts";
 import { loadConfig } from "./config.ts";
 import { shiftIdFor } from "./format.ts";
+import { readPositiveIntFlag } from "./positive-int.ts";
 import { nowIso, openShift, saveShift } from "./store.ts";
 import type { Shift } from "./store.ts";
 
@@ -32,6 +33,9 @@ export function runStart(args: string[] = []): number {
       return 2;
     }
   }
+  const ago = readPositiveIntFlag(args, "--ago", "ago");
+  if (ago === null) return 2;
+  if (ago !== undefined && atIndex === -1) startedAt = new Date(Date.parse(now) - ago * 60_000).toISOString();
   const shift: Shift = { id: shiftIdFor(startedAt), startedAt, endedAt: null, notes: [] };
   if (noteText !== null) shift.notes.push({ at: startedAt, text: noteText, tags: [] });
   const owner = loadConfig().name?.trim() ?? "";
