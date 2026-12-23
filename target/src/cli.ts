@@ -3,6 +3,7 @@ import { runDump } from "./dump.ts";
 import { runEdit } from "./edit.ts";
 import { runEnd } from "./end.ts";
 import { runExport } from "./export.ts";
+import { runGaps } from "./gaps.ts";
 import { greet } from "./greet.ts";
 import { runHelp } from "./help.ts";
 import { runImport } from "./import.ts";
@@ -39,6 +40,7 @@ const commands: Record<string, (args: string[]) => number> = {
   search: runSearch,
   tags: runTags,
   timeline: runTimeline,
+  gaps: runGaps,
   config: runConfig,
   whoami: runWhoami,
   help: runHelp,
