@@ -1,3 +1,4 @@
+import { runEdit } from "./edit.ts";
 import { runEnd } from "./end.ts";
 import { runExport } from "./export.ts";
 import { greet } from "./greet.ts";
@@ -22,6 +23,7 @@ const commands: Record<string, (args: string[]) => number> = {
   report: runReport,
   list: runList,
   undo: runUndo,
+  edit: runEdit,
   stats: runStats,
   export: runExport,
   prune: runPrune,
