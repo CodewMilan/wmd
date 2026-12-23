@@ -1,6 +1,7 @@
 import { plural } from "./format.ts";
 import { readLimitFlag } from "./limit-flag.ts";
 import { readOwnerFlag } from "./owner-flag.ts";
+import { readSinceFlag } from "./since-flag.ts";
 import { listShifts } from "./store.ts";
 import { readTagFlag } from "./tag-flag.ts";
 
@@ -11,6 +12,9 @@ export function runList(args: string[] = []): number {
   const parsedOwner = readOwnerFlag(args);
   if (parsedOwner === null) return 2;
   const ownerFilter = parsedOwner.owner;
+  const parsedSince = readSinceFlag(args);
+  if (parsedSince === null) return 2;
+  const since = parsedSince.since;
   const openOnly = args.includes("--open");
   const parsedLimit = readLimitFlag(args);
   if (parsedLimit === null) return 2;
@@ -37,6 +41,10 @@ export function runList(args: string[] = []): number {
   }
   if (ownerFilter !== undefined) {
     shifts = shifts.filter((s) => s.owner?.toLowerCase() === ownerFilter);
+    if (shifts.length === 0) return empty("no shifts match");
+  }
+  if (since !== undefined) {
+    shifts = shifts.filter((s) => Date.parse(s.startedAt) >= since);
     if (shifts.length === 0) return empty("no shifts match");
   }
   if (limit !== null) {
